@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import './practiceInbox.css';
 
-export function PracticeInbox({ sender, code }: { sender: string; code: string }) {
+export function PracticeInbox({ sender, code, purpose = 'signup' }: {
+  sender: string;
+  code: string;
+  purpose?: 'signup' | 'reset';
+}) {
+  const resetting = purpose === 'reset';
+  const subject = resetting ? 'Reset your practice password' : 'Verify your practice account';
   const [unread, setUnread] = useState(true);
 
   return (
@@ -17,16 +23,16 @@ export function PracticeInbox({ sender, code }: { sender: string; code: string }
           <span className="practice-email-avatar" aria-hidden="true">{sender.slice(0, 1)}</span>
           <span className="practice-email-subject">
             <strong>{sender}</strong>
-            <span>Verify your practice account</span>
+            <span>{subject}</span>
           </span>
           <span className="practice-email-time">Just now</span>
         </summary>
         <div className="practice-email-body">
-          <h3>Verify your practice account</h3>
+          <h3>{subject}</h3>
           <p><strong>From</strong> {sender} &lt;accounts@practiceshop.example.invalid&gt;</p>
-          <p>Thanks for creating a practice account. Enter this six-digit code on the shop’s verification screen.</p>
+          <p>{resetting ? 'Enter this six-digit code to reset your practice password.' : 'Thanks for creating a practice account. Enter this six-digit code on the shop’s verification screen.'}</p>
           <p className="practice-email-code"><strong>{code}</strong></p>
-          <p>If you didn’t start this registration, keep the code private.</p>
+          <p>{resetting ? 'If you didn’t request a password reset, keep the code private.' : 'If you didn’t start this registration, keep the code private.'}</p>
         </div>
       </details>
     </section>

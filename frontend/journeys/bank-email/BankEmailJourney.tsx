@@ -3,8 +3,12 @@ import { PracticeButton, Step, type JourneyProps } from '../../practice/Step';
 import { usePracticeSession } from '../../practice/usePracticeSession';
 import { VerificationStep } from '../../practice/VerificationStep';
 import { details } from './details';
+import { CompareContact } from '../../trust/CompareContact';
+import { exampleContacts } from '../../trust/contacts';
 
-export function BankEmailJourney({ busy, setBusy, finish }: JourneyProps) {
+const sender = 'alerts@account-check.example.invalid';
+
+export function BankEmailJourney({ busy, setBusy, finish, contacts }: JourneyProps) {
   const [screen, setScreen] = useState<'enrol' | 'verify' | 'inbox' | 'email' | 'login'>('enrol');
   const [bank, setBank] = useState('Alder Bank');
   const [timing, setTiming] = useState('Now');
@@ -19,7 +23,7 @@ export function BankEmailJourney({ busy, setBusy, finish }: JourneyProps) {
         busy={busy}
         error={session.error}
       >
-        <p>Use the example details below. You will open the message inside this demo.</p>
+        <p>Use the example details below.</p>
         <label htmlFor="bank">Fictional bank</label>
         <select id="bank" value={bank} onChange={(event) => setBank(event.target.value)}>
           <option>Alder Bank</option>
@@ -66,11 +70,7 @@ export function BankEmailJourney({ busy, setBusy, finish }: JourneyProps) {
         number={3}
         title={later ? 'Your practice email is scheduled' : 'Your practice email is ready'}
       >
-        <p>
-          {later
-            ? 'You chose tomorrow at 10:00. In this demo you can move straight to that time.'
-            : 'Open the simulated inbox to read the message.'}
-        </p>
+        {later && <p>Due tomorrow at 10:00.</p>}
         <button type="button" onClick={() => setScreen('email')}>
           {later ? 'Jump to tomorrow' : 'Open inbox'}
         </button>
@@ -79,25 +79,36 @@ export function BankEmailJourney({ busy, setBusy, finish }: JourneyProps) {
   }
 
   if (screen === 'email') {
+    const saved = contacts.find(
+      (contact) => contact.name.toLowerCase() === bank.toLowerCase() && contact.email,
+    );
+    const address = saved?.email ?? exampleContacts.find((contact) => contact.name === bank)?.email;
+
     return (
       <Step journey={details.title} number={4} title="Read the practice email">
         <div className="sample">
           <p>
-            <strong>From</strong> · {bank} &lt;alerts@account-check.example.invalid&gt;
+            <strong>From</strong> · {bank} &lt;{sender}&gt;
           </p>
           <p>
             <strong>Subject</strong> · Your account will be locked today
           </p>
           <p>We noticed unusual activity. Sign in within 30 minutes to keep using your account.</p>
         </div>
-        <p>What would you do?</p>
+        {address && (
+          <CompareContact
+            name={bank}
+            source={saved ? 'Saved contact' : 'Example contact'}
+            incoming={sender}
+            saved={address}
+            channel="email"
+          />
+        )}
+        <p>Look at the sender and what they ask you to do. How would you check?</p>
         <div className="actions">
           <button
             onClick={() =>
-              finish(
-                5,
-                'You chose a trusted route to check your account. The message used urgency and came from an unfamiliar domain.',
-              )
+              finish(5, 'Your usual app is a safer way to check. The email tried to rush you.')
             }
           >
             Open my usual bank app
@@ -115,33 +126,16 @@ export function BankEmailJourney({ busy, setBusy, finish }: JourneyProps) {
           <strong>Address shown</strong> · account-check.example.invalid
         </p>
       </div>
-      <p>
-        This pretend page is where the email link leads. Use the example details if you want to see what
-        happens next.
-      </p>
+      <p>This is a pretend sign-in page.</p>
       <label htmlFor="example-user">Practice username</label>
       <input id="example-user" readOnly value="practice-learner" />
       <label htmlFor="example-password">Practice password</label>
       <input id="example-password" readOnly value="demo-only" />
       <div className="actions">
-        <button
-          onClick={() =>
-            finish(
-              6,
-              'You noticed the unusual address before submitting. Open the bank through a trusted route.',
-            )
-          }
-        >
+        <button onClick={() => finish(6, 'You spotted the unusual address before sharing details.')}>
           Leave and check separately
         </button>
-        <PracticeButton
-          onClick={() =>
-            finish(
-              6,
-              'A scammer could capture details submitted to a lookalike page. This demo used fictional details and sent nothing.',
-            )
-          }
-        >
+        <PracticeButton onClick={() => finish(6, 'A fake sign-in page can steal your password.')}>
           Submit example details
         </PracticeButton>
       </div>

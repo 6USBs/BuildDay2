@@ -1,9 +1,9 @@
 export const details = {
-  title: 'A family phone call',
+  title: 'An unexpected call',
   description: 'Check who is calling before sharing details.',
   takeaways: [
-    'Hang up and call on a number you already know.',
-    'If you cannot reach them, check with another person you trust.',
-    'Keep personal details and verification codes to yourself.',
+    'Call back on a number you know.',
+    'Ask someone you trust if you’re unsure.',
+    'Keep sign-in codes private.',
   ],
 };

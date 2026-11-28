@@ -5,11 +5,12 @@ type Props = {
   step: number;
   feedback: string;
   takeaways: string[];
+  next?: { title: string; open: () => void };
   onLeave: () => void;
   onRestart: () => void;
 };
 
-export function JourneyReview({ title, step, feedback, takeaways, onLeave, onRestart }: Props) {
+export function JourneyReview({ title, step, feedback, takeaways, next, onLeave, onRestart }: Props) {
   return (
     <Step journey={title} number={step} title="What to remember">
       <div className="feedback">
@@ -20,9 +21,19 @@ export function JourneyReview({ title, step, feedback, takeaways, onLeave, onRes
           <li key={tip}>{tip}</li>
         ))}
       </ul>
-      <p>Before you finish, say one thing you would do next time.</p>
       <div className="actions">
-        <button onClick={onLeave}>Choose another journey</button>
+        {next ? (
+          <>
+            <button type="button" onClick={next.open}>
+              Next: {next.title}
+            </button>
+            <PracticeButton onClick={onLeave}>Choose another journey</PracticeButton>
+          </>
+        ) : (
+          <button type="button" onClick={onLeave}>
+            Choose another journey
+          </button>
+        )}
         <PracticeButton onClick={onRestart}>Practise again</PracticeButton>
       </div>
     </Step>

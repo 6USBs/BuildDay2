@@ -1,40 +1,74 @@
+import { useState } from 'react';
 import { PracticeButton, Step, type JourneyProps } from '../../practice/Step';
 import { details } from './details';
 
+const questions = [
+  { title: 'What’s your favourite season?', example: 'Autumn', private: false },
+  { title: 'What was your first pet’s name?', example: 'Biscuit', private: true },
+  { title: 'What was the name of your first school?', example: 'Willow Primary', private: true },
+] as const;
+
 export function PersonalityQuizJourney({ finish }: JourneyProps) {
+  const [index, setIndex] = useState(0);
+  const [sharedPrivate, setSharedPrivate] = useState(false);
+  const [feedback, setFeedback] = useState('');
+  const question = questions[index];
+
+  function choose(share: boolean) {
+    if (share && question.private) setSharedPrivate(true);
+    setFeedback(
+      question.private
+        ? share
+          ? 'Someone could use this answer to guess a security question.'
+          : 'Skipping keeps a possible account recovery answer private.'
+        : share
+          ? 'A favourite season usually reveals little about how you recover an account.'
+          : 'You can skip any quiz question.',
+    );
+  }
+
+  function next() {
+    if (index === questions.length - 1) {
+      finish(
+        index + 2,
+        sharedPrivate
+          ? 'Pets’ names and school names can be clues to account recovery answers.'
+          : 'You kept possible account recovery answers private.',
+      );
+      return;
+    }
+    setFeedback('');
+    setIndex(index + 1);
+  }
+
   return (
-    <Step journey={details.title} number={1} title="A quiz asks about your first pet">
+    <Step
+      journey={details.title}
+      number={index + 1}
+      title={feedback ? 'Think about what you shared' : question.title}
+    >
       <div className="sample">
         <p>
-          <strong>What kind of explorer are you?</strong>
+          Example answer <strong>{question.example}</strong>
         </p>
-        <p>What was the name of your first pet? Use the example answer to see what happens.</p>
       </div>
-      <label htmlFor="pet">Example answer</label>
-      <input id="pet" readOnly value="Biscuit" />
-      <p>How would you respond?</p>
-      <div className="actions">
-        <button
-          onClick={() =>
-            finish(
-              2,
-              'You kept an account recovery clue private. Think about where else you use the information a quiz asks for.',
-            )
-          }
-        >
-          Skip the question
-        </button>
-        <PracticeButton
-          onClick={() =>
-            finish(
-              2,
-              'A public answer about a pet could help someone guess an account recovery answer. This demo kept the example in this tab.',
-            )
-          }
-        >
-          Post the example answer
-        </PracticeButton>
-      </div>
+      {feedback ? (
+        <>
+          <div className="feedback">
+            <p>{feedback}</p>
+          </div>
+          <button type="button" onClick={next}>
+            {index === questions.length - 1 ? 'Finish quiz' : 'Next question'}
+          </button>
+        </>
+      ) : (
+        <div className="actions">
+          <button type="button" onClick={() => choose(false)}>
+            Skip question
+          </button>
+          <PracticeButton onClick={() => choose(true)}>Share example answer</PracticeButton>
+        </div>
+      )}
     </Step>
   );
 }

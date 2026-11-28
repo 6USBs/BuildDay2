@@ -85,6 +85,38 @@
   background: repeating-linear-gradient(to bottom, currentColor 0 .13rem, transparent .13rem .39rem);
 }
 
+.journey-icon--password {
+  color: #174535;
+  background: #e1efe7;
+}
+
+.journey-icon--password span {
+  width: 1.8rem;
+  height: 1.27rem;
+  margin-top: .55rem;
+  border-radius: .24rem;
+}
+
+.journey-icon--password span::before {
+  width: .95rem;
+  height: .72rem;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: .16rem solid currentColor;
+  border-bottom: 0;
+  border-radius: .6rem .6rem 0 0;
+}
+
+.journey-icon--password span::after {
+  height: .37rem;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-left: .19rem solid currentColor;
+  border-radius: 1rem;
+}
+
 @media (forced-colors: active) {
   .journey-icon { border: 1px solid CanvasText; }
   .journey-icon--quiz span::before {
@@ -93,25 +125,109 @@
   }
 }
 
-.journey-icon--account-creation {
+.journey-icon--mfa {
+  color: #153e73;
+  background: #e5eef9;
+}
+
+.journey-icon--mfa span {
+  width: 2.1rem;
+  height: 1.55rem;
+  border-radius: .28rem;
+}
+
+.journey-icon--mfa span::before {
+  content: "•••";
+  inset: 0;
+  text-align: center;
+  font-size: 1.02rem;
+  line-height: 1.2rem;
+  letter-spacing: .08em;
+}
+
+.journey-icon--signup,
+.journey-icon--recovery {
   color: #174535;
   background: #e1efe7;
 }
 
-.journey-icon--account-creation span {
-  width: 1.7rem;
-  height: 1.45rem;
-  margin-top: .5rem;
+.journey-icon--signup span {
+  width: 2.1rem;
+  height: 1.55rem;
   border-radius: .25rem;
 }
 
-.journey-icon--account-creation span::before {
-  width: .75rem;
-  height: .65rem;
+.journey-icon--signup span::before {
+  content: "+";
+  inset: 0;
+  text-align: center;
+  font-size: 1.3rem;
+  line-height: 1.15rem;
+}
+
+.journey-icon--recovery span {
+  width: .9rem;
+  height: .9rem;
+  margin-right: 1rem;
+  border-radius: 50%;
+}
+
+.journey-icon--recovery span::before {
+  width: 1.12rem;
+  height: .35rem;
+  top: .15rem;
+  left: 100%;
+  border-top: .16rem solid currentColor;
+  border-right: .16rem solid currentColor;
+}
+
+.journey-icon--shopping {
+  color: #513a0f;
+  background: #faebbd;
+}
+
+.journey-icon--shopping span {
+  width: 1.62rem;
+  height: 1.32rem;
+  margin-top: .4rem;
+  border-radius: .18rem .18rem .3rem .3rem;
+}
+
+.journey-icon--shopping span::before {
+  width: .76rem;
+  height: .47rem;
   bottom: 100%;
   left: 50%;
   transform: translateX(-50%);
-  border: .16rem solid currentColor;
+  border: .15rem solid currentColor;
   border-bottom: 0;
   border-radius: .5rem .5rem 0 0;
+}
+
+.journey-icon--permissions {
+  color: #46295e;
+  background: #eee5f6;
+}
+
+.journey-icon--permissions span {
+  width: 1.9rem;
+  height: 1.7rem;
+  border-width: .16rem 0;
+}
+
+.journey-icon--permissions span::before {
+  top: 50%;
+  width: 100%;
+  border-top: .16rem solid currentColor;
+}
+
+.journey-icon--permissions span::after {
+  width: .55rem;
+  height: .55rem;
+  top: 50%;
+  left: 52%;
+  transform: translateY(-38%);
+  border: .15rem solid currentColor;
+  border-radius: 50%;
+  background: #eee5f6;
 }

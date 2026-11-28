@@ -6,6 +6,7 @@ import { VerificationStep } from '../../practice/VerificationStep';
 import { BasketSummary, ProductList } from './PracticeBasket';
 import { EmailChoice } from './EmailChoice';
 import { ShoppingReview } from './ShoppingReview';
+import { ShopAccountSteps } from './ShopAccountSteps';
 import { details } from './details';
 import './shop.css';
 
@@ -18,22 +19,22 @@ function Help({ guided, message }: { guided: boolean; message: string }) {
   );
 }
 
-export function AccountCreationJourney({ busy, setBusy, onLeave }: JourneyProps) {
-  const [screen, setScreen] = useState<'shop' | 'basket' | 'details' | 'password' | 'email' | 'verify' | 'checkout' | 'success'>('shop');
+export function AccountCreationJourney({ busy, setBusy, onLeave, onComplete, contacts }: JourneyProps) {
+  const [screen, setScreen] = useState<'shop' | 'basket' | 'details' | 'password' | 'email' | 'verify' | 'checkout' | 'account' | 'success'>('shop');
   const [guided, setGuided] = useState(true);
   const [basket, setBasket] = useState<string[]>([]);
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
+  const [accountFeedback, setAccountFeedback] = useState('');
   const [basketPreview, setBasketPreview] = useState<typeof screen | null>(null);
   const session = usePracticeSession(setBusy);
   const journey = details.title;
 
-  function startVerification(onReady?: () => void) {
-    return session.begin('account-creation', () => {
+  function startVerification() {
+    return session.beginShop(password, () => {
       setName('');
       setPassword('');
       setScreen('verify');
-      onReady?.();
     });
   }
 
@@ -44,7 +45,6 @@ export function AccountCreationJourney({ busy, setBusy, onLeave }: JourneyProps)
       return;
     }
     session.setError('');
-    setPassword('');
     setScreen('email');
   }
 
@@ -156,7 +156,11 @@ export function AccountCreationJourney({ busy, setBusy, onLeave }: JourneyProps)
             session={session}
             emailSender={shopName}
             guided={guided}
-            onNewSession={startVerification}
+            keepSession
+            onExpired={() => {
+              session.reset();
+              setScreen('password');
+            }}
             onVerified={() => setScreen('checkout')}
           />
         );
@@ -166,8 +170,34 @@ export function AccountCreationJourney({ busy, setBusy, onLeave }: JourneyProps)
             <p>Your practice email is verified. Review your basket and place the simulated order when you’re ready.</p>
             <h2>Order summary</h2>
             <BasketSummary basket={basket} />
-            <button onClick={() => setScreen('success')}>Place practice order</button>
+            {accountFeedback && <p className="feedback">{accountFeedback}</p>}
+            <div className="actions">
+              <button onClick={() => {
+                session.reset();
+                onComplete();
+                setScreen('success');
+              }}>Place practice order</button>
+              <button className="secondary" onClick={() => setScreen('account')}>Practise signing back in</button>
+            </div>
           </Step>
+        );
+      case 'account':
+        return (
+          <ShopAccountSteps
+            busy={busy}
+            contacts={contacts}
+            guided={guided}
+            session={session}
+            onExpired={() => {
+              session.reset();
+              setScreen('password');
+            }}
+            onDone={(feedback) => {
+              session.setError('');
+              setAccountFeedback(feedback);
+              setScreen('checkout');
+            }}
+          />
         );
       case 'success':
         return (
@@ -178,6 +208,8 @@ export function AccountCreationJourney({ busy, setBusy, onLeave }: JourneyProps)
             onLeave={onLeave}
             onReplay={(guidedMode) => {
               setBasket([]);
+              setAccountFeedback('');
+              setBasketPreview(null);
               setGuided(guidedMode);
               setScreen('shop');
             }}

@@ -1,0 +1,22 @@
+.learning-check fieldset {
+  margin: 0;
+  padding: .35rem .55rem;
+  border: 1px solid var(--line);
+}
+
+.learning-choice {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  margin: .2rem 0;
+  cursor: pointer;
+}
+
+.learning-choice input {
+  width: 1.15rem;
+  height: 1.15rem;
+  min-height: 0;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { api, PracticeApiError } from './api';
+import { api, PracticeApiError, type PracticeAccount } from './api';
 
 export function usePracticeSession(setBusy: (busy: boolean) => void) {
   const sessionId = useRef<string | null>(null);
@@ -52,10 +52,52 @@ export function usePracticeSession(setBusy: (busy: boolean) => void) {
     error,
     expired,
     setError,
-    begin: (journey: 'bank' | 'phone' | 'account-creation', onReady: () => void) =>
+    begin: (journey: 'bank' | 'phone' | 'signup' | 'recovery', onReady: () => void) =>
       run(async () => {
         const result = await api.beginVerification(journey);
         sessionId.current = result.sessionId;
+        setCode(result.code);
+        onReady();
+      }),
+    beginShop: (password: string, onReady: () => void) =>
+      run(async () => {
+        const result = await api.beginShop(password);
+        sessionId.current = result.sessionId;
+        setCode(result.code);
+        onReady();
+      }),
+    shopSignIn: (password: string, onReady: () => void) =>
+      run(async () => {
+        const result = await api.shopSignIn(currentSession(), password);
+        setCode(result.code);
+        onReady();
+      }),
+    shopRecover: (onReady: () => void) =>
+      run(async () => {
+        const result = await api.shopRecover(currentSession());
+        setCode(result.code);
+        onReady();
+      }),
+    shopReset: (password: string, onReady: () => void) =>
+      run(async () => {
+        await api.shopReset(currentSession(), password);
+        onReady();
+      }),
+    beginMfa: (onReady: (account: PracticeAccount) => void) =>
+      run(async () => {
+        const result = await api.beginMfa();
+        sessionId.current = result.sessionId;
+        onReady(result.account);
+      }),
+    createAccount: (password: string, onReady: () => void) =>
+      run(async () => {
+        const result = await api.createAccount(password);
+        sessionId.current = result.sessionId;
+        onReady();
+      }),
+    signIn: (password: string, onReady: () => void) =>
+      run(async () => {
+        const result = await api.signIn(currentSession(), password);
         setCode(result.code);
         onReady();
       }),
@@ -65,12 +107,20 @@ export function usePracticeSession(setBusy: (busy: boolean) => void) {
         setCode(result.code);
         onReady();
       }),
-    verify: (value: string, onReady: () => void) =>
+    verify: (value: string, onReady: () => void, keepSession = false) =>
       run(async () => {
         await api.verify(currentSession(), value);
-        sessionId.current = null;
+        if (!keepSession) sessionId.current = null;
         setCode('');
         onReady();
       }),
+    reset: () => {
+      const id = sessionId.current;
+      sessionId.current = null;
+      setCode('');
+      setError('');
+      setExpired(false);
+      if (id) void api.discard(id).catch(() => {});
+    },
   };
 }

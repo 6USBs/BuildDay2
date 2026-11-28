@@ -2,11 +2,25 @@ import { useState } from 'react';
 import { PracticeButton, Step, type JourneyProps } from '../../practice/Step';
 import { usePracticeSession } from '../../practice/usePracticeSession';
 import { VerificationStep } from '../../practice/VerificationStep';
+import { CallbackCheck } from './CallbackCheck';
 import { details } from './details';
+import { useCallAudio } from './useCallAudio';
+import { CompareContact } from '../../trust/CompareContact';
+import { exampleContacts, unknownCallerNumbers } from '../../trust/contacts';
 
-export function PhoneCallJourney({ busy, setBusy, finish }: JourneyProps) {
-  const [screen, setScreen] = useState<'enrol' | 'verify' | 'call'>('enrol');
+export function PhoneCallJourney({ busy, setBusy, finish, contacts }: JourneyProps) {
+  const [screen, setScreen] = useState<'enrol' | 'verify' | 'ready' | 'ringing' | 'call' | 'callback'>(
+    'enrol',
+  );
   const session = usePracticeSession(setBusy);
+  const audio = useCallAudio();
+  const [contactName, setContactName] = useState('');
+  const phoneContacts = contacts.filter((contact) => contact.phone);
+  const saved = phoneContacts.find((contact) => contact.name === contactName);
+  const contact = saved ?? exampleContacts[0];
+  const caller =
+    contact.phone === unknownCallerNumbers[0] ? unknownCallerNumbers[1] : unknownCallerNumbers[0];
+  const message = `Hi, it’s ${contact.name}. My phone broke. I need your help now. What’s your postcode? Can you read me the code you just got?`;
 
   if (screen === 'enrol') {
     return (
@@ -17,7 +31,7 @@ export function PhoneCallJourney({ busy, setBusy, finish }: JourneyProps) {
         busy={busy}
         error={session.error}
       >
-        <p>Use the example details below. You will open the message inside this demo.</p>
+        <p>Use the example details below.</p>
         <label htmlFor="contact">Practice phone number</label>
         <input id="contact" readOnly value="07700 900123" />
         <div className="actions">
@@ -41,52 +55,123 @@ export function PhoneCallJourney({ busy, setBusy, finish }: JourneyProps) {
         channel="text message"
         busy={busy}
         session={session}
-        onVerified={() => setScreen('call')}
+        onVerified={() => setScreen('ready')}
       />
     );
   }
 
+  if (screen === 'ready') {
+    return (
+      <Step journey={details.title} number={3} title="Ready for a practice call?">
+        <p>You may hear a short ring.</p>
+        {phoneContacts.length > 0 && (
+          <>
+            <label htmlFor="call-contact">Choose a contact for this practice call</label>
+            <select
+              id="call-contact"
+              value={contactName}
+              onChange={(event) => setContactName(event.target.value)}
+            >
+              <option value="">Sam (example)</option>
+              {phoneContacts.map((savedContact) => (
+                <option key={savedContact.name}>{savedContact.name}</option>
+              ))}
+            </select>
+          </>
+        )}
+        <div className="actions">
+          <button
+            type="button"
+            onClick={() => {
+              audio.ring();
+              setScreen('ringing');
+            }}
+          >
+            Start the practice call
+          </button>
+        </div>
+      </Step>
+    );
+  }
+
+  if (screen === 'ringing') {
+    return (
+      <Step journey={details.title} number={3} title="Incoming practice call">
+        <div className="sample">
+          <p>
+            <strong>{caller}</strong> · Unknown number
+          </p>
+        </div>
+        <div className="actions">
+          <button
+            type="button"
+            onClick={() => {
+              audio.speak(message);
+              setScreen('call');
+            }}
+          >
+            Answer
+          </button>
+          <PracticeButton
+            onClick={() => {
+              audio.stop();
+              finish(4, 'Call back on a number you already know.');
+            }}
+          >
+            Decline
+          </PracticeButton>
+        </div>
+      </Step>
+    );
+  }
+
+  if (screen === 'callback') {
+    return <CallbackCheck contact={contact} caller={caller} saved={!!saved} finish={finish} />;
+  }
+
   return (
-    <Step journey={details.title} number={3} title="An unexpected call">
-      <p>Read what the fictional caller says.</p>
+    <Step journey={details.title} number={4} title="An unexpected call">
+      <div className="actions">
+        <PracticeButton onClick={() => audio.speak(message)}>Replay caller</PracticeButton>
+        <PracticeButton onClick={audio.stop}>Stop audio</PracticeButton>
+      </div>
+      <p role="status" className="error">
+        {audio.audioError}
+      </p>
       <div className="sample">
         <p>
-          <strong>Caller · Unknown number</strong>
+          <strong>Caller · {caller}</strong>
         </p>
         <p>
-          “Hi, it’s Alex. My phone broke. I’m locked out and need help right away. Can you tell me your
-          postcode or read me the six-digit code you just received?”
+          <strong>Transcript</strong>
         </p>
+        <p>“{message}”</p>
       </div>
+      <CompareContact
+        name={contact.name}
+        source={saved ? 'Saved contact' : 'Example contact'}
+        incoming={caller}
+        saved={contact.phone}
+        channel="phone"
+      />
       <p>How would you respond?</p>
       <div className="actions">
         <button
-          onClick={() =>
-            finish(
-              4,
-              'You used a number you already trust. A caller can claim to be family, and a code can give them access to an account.',
-            )
-          }
+          type="button"
+          onClick={() => {
+            audio.stop();
+            setScreen('callback');
+          }}
         >
-          Hang up and call Alex’s usual number
+          Hang up and call {contact.name}
         </button>
         <PracticeButton
-          onClick={() =>
-            finish(
-              4,
-              'A postcode can help someone build a profile about you or answer identity checks. Call Alex on a number you know before sharing details.',
-            )
-          }
+          onClick={() => finish(5, 'Even a postcode can help a scammer guess your personal details.')}
         >
           Share the example postcode
         </PracticeButton>
         <PracticeButton
-          onClick={() =>
-            finish(
-              4,
-              'A caller could use a sign-in code to access an account. Only type a code into a sign-in you started yourself.',
-            )
-          }
+          onClick={() => finish(5, 'Sharing a code could give the caller access to your account.')}
         >
           Share the example code
         </PracticeButton>

@@ -11,8 +11,11 @@ type VerificationProps = {
   session: Pick<ReturnType<typeof usePracticeSession>, 'code' | 'error' | 'expired' | 'resend' | 'verify'>;
   onVerified: () => void;
   emailSender?: string;
+  emailPurpose?: 'signup' | 'reset';
   guided?: boolean;
-  onNewSession?: (onReady: () => void) => Promise<void>;
+  context?: string;
+  keepSession?: boolean;
+  onExpired?: () => void;
 };
 
 export function VerificationStep({
@@ -23,8 +26,11 @@ export function VerificationStep({
   session,
   onVerified,
   emailSender,
+  emailPurpose,
   guided = true,
-  onNewSession,
+  context,
+  keepSession = false,
+  onExpired,
 }: VerificationProps) {
   const [revision, setRevision] = useState(0);
 
@@ -34,33 +40,34 @@ export function VerificationStep({
       number={step}
       title="Enter your practice code"
       busy={busy}
-      error={onNewSession && session.expired
-        ? 'This practice code expired. Get a new code to continue.'
+      error={onExpired && session.expired
+        ? 'This practice code expired. Start verification again to continue.'
         : session.error}
       revision={revision}
     >
+      {context && <p><strong>{context}</strong></p>}
       {guided ? (
         <p>Open the simulated {channel}. Type its six-digit code below.</p>
       ) : (
         <details className="sample">
           <summary>Show a hint</summary>
-          <p>Open the practice inbox and copy the six digits into the code field.</p>
+          <p>Open the practice {channel === 'email' ? 'inbox' : 'text message'} and copy the six digits into the code field.</p>
         </details>
       )}
       <div key={revision}>
         {emailSender ? (
-          <PracticeInbox sender={emailSender} code={session.code} />
+          <PracticeInbox sender={emailSender} code={session.code} purpose={emailPurpose} />
         ) : (
           <details className="sample">
             <summary>Open practice {channel}</summary>
-            <p>Your practice code is <strong>{session.code}</strong>.</p>
+            <p>Your practice code is <strong className="verification-code">{session.code}</strong>.</p>
           </details>
         )}
         <form
           onSubmit={(event) => {
             event.preventDefault();
             const value = String(new FormData(event.currentTarget).get('code') ?? '').trim();
-            void session.verify(value, onVerified);
+            void session.verify(value, onVerified, keepSession);
           }}
         >
           <label htmlFor="code">Six-digit code</label>
@@ -81,14 +88,14 @@ export function VerificationStep({
               disabled={busy}
               onClick={() => {
                 const refresh = () => setRevision((version) => version + 1);
-                if (onNewSession && session.expired) {
-                  void onNewSession(refresh);
+                if (onExpired && session.expired) {
+                  onExpired();
                 } else {
                   void session.resend(refresh);
                 }
               }}
             >
-              Get a new code
+              {onExpired && session.expired ? 'Start verification again' : 'Get a new code'}
             </button>
           </div>
         </form>
