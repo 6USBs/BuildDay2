@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { api } from './api';
+import { api, type PracticeAccount } from './api';
 
 export function usePracticeSession(setBusy: (busy: boolean) => void) {
   const sessionId = useRef<string | null>(null);
@@ -48,12 +48,18 @@ export function usePracticeSession(setBusy: (busy: boolean) => void) {
     code,
     error,
     setError,
-    begin: (journey: 'bank' | 'phone', onReady: () => void) =>
+    begin: (journey: 'bank' | 'phone' | 'signup' | 'recovery', onReady: () => void) =>
       run(async () => {
         const result = await api.beginVerification(journey);
         sessionId.current = result.sessionId;
         setCode(result.code);
         onReady();
+      }),
+    beginMfa: (onReady: (account: PracticeAccount) => void) =>
+      run(async () => {
+        const result = await api.beginMfa();
+        sessionId.current = result.sessionId;
+        onReady(result.account);
       }),
     createAccount: (password: string, onReady: () => void) =>
       run(async () => {

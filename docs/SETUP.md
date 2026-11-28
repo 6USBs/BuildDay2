@@ -39,10 +39,10 @@ Open <http://127.0.0.1:3000>. Flask serves the built frontend and the API from t
 
 ## Walk through a journey
 
-1. Start **A bank email**. Choose Alder Bank or Fern Bank and a simulated delivery time. The example email address is already filled in.
+1. Under **Start here**, choose **Check an urgent email**. Choose Alder Bank or Fern Bank and a simulated delivery time. The example email address is already filled in.
 2. Send a practice code, open the simulated message and enter its six digits. Try a wrong code first to see how the learner can recover.
 3. If you chose tomorrow, select **Jump to tomorrow**. Open the inbox and notice the urgent deadline and unfamiliar sender.
 4. Follow the practice link and submit the prefilled example details to see the consequences. Repeat the journey and choose **Open my usual bank app** to practise checking through a trusted route.
 5. Ask the learner to name one thing they would do if an urgent message arrived on their own device.
 
-The other journeys cover an impersonation call with simulated SMS verification, a quiz that asks for an account recovery clue, and a password exercise with sign-in, a reset option and a second verification step. Each choice ends with feedback and habits to try. The **Larger text** control is available throughout.
+The other **Start here** journeys cover a voice call, account creation and a second sign-in check. **Follow-ups** covers account recovery, quiz privacy, shopping scams and app permissions. The **Larger text** control is available throughout.

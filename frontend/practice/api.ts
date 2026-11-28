@@ -19,8 +19,12 @@ async function request<T>(path: string, body: object | null, sessionId?: string)
   return data as T;
 }
 
+export type PracticeAccount = { username: string; password: string };
+
 export const api = {
-  beginVerification: (journey: Extract<Journey, 'bank' | 'phone'>) =>
+  beginMfa: () =>
+    request<{ sessionId: string; account: PracticeAccount }>('sessions', { journey: 'mfa' }),
+  beginVerification: (journey: Extract<Journey, 'bank' | 'phone' | 'signup' | 'recovery'>) =>
     request<{ sessionId: string; code: string }>('sessions', { journey }),
   createAccount: (password: string) =>
     request<{ sessionId: string }>('sessions', { journey: 'password', password }),

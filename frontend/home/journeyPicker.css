@@ -1,0 +1,189 @@
+.journey-picker {
+  padding-block: clamp(.8rem, 3dvh, 2rem);
+}
+
+.journey-picker h1 {
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  letter-spacing: -.025em;
+  line-height: 1.15;
+  margin-bottom: .8rem;
+}
+
+.journey-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: .85rem;
+}
+
+.journey-categories button[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+}
+
+.journey-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem;
+  margin: 0 0 .85rem;
+  padding: 0;
+  list-style: none;
+}
+
+.journey-list > li {
+  display: flex;
+  min-width: 0;
+}
+
+.journey-option {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  width: 100%;
+  min-height: 7rem;
+  gap: .7rem;
+  padding: 1rem;
+  border-color: var(--line);
+  background: white;
+  color: var(--ink);
+  text-align: left;
+  line-height: 1.25;
+}
+
+.journey-option:hover,
+.journey-option[data-next] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--sample);
+}
+
+.journey-option .journey-icon {
+  margin: 0;
+}
+
+.journey-copy strong {
+  font-size: 1.3rem;
+  overflow-wrap: anywhere;
+}
+
+.journey-description {
+  display: block;
+  margin-top: .25rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.journey-number {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  color: var(--accent);
+}
+
+.journey-option[data-next] .journey-number {
+  color: white;
+  background: var(--accent);
+}
+
+.journey-status {
+  color: var(--accent);
+  font-size: .9rem;
+}
+
+.journey-arrow {
+  font-size: 1.3rem;
+}
+
+.journey-help {
+  max-width: min(28rem, calc(100% - 2rem));
+  padding: 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.journey-help::backdrop {
+  background: rgb(24 35 56 / 55%);
+}
+
+@media (max-width: 42rem) {
+  .journey-list {
+    grid-template-columns: 1fr;
+    gap: .55rem;
+  }
+  .journey-option {
+    min-height: 5rem;
+    padding: .6rem;
+    gap: .55rem;
+    position: relative;
+    grid-template-columns: auto minmax(0, 1fr);
+    padding-left: .85rem;
+  }
+  .journey-option .journey-icon {
+    width: 2.85rem;
+    height: 2.85rem;
+  }
+}
+
+@media (max-width: 24rem) {
+  .journey-categories button {
+    flex: 1 1 auto;
+    padding-inline: .45rem;
+  }
+  .journey-option .journey-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .journey-copy strong {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 42rem) and (max-height: 44rem) {
+  .journey-picker { padding-block: .45rem; }
+  .journey-picker h1 { margin-bottom: .45rem; }
+  .journey-categories, .journey-list { margin-bottom: .45rem; }
+  .journey-list { gap: .4rem; }
+  .journey-option { min-height: 4.1rem; padding-block: .35rem; }
+  .journey-description { display: none; }
+}
+
+@media (max-width: 42rem) {
+  .journey-number {
+    position: absolute;
+    left: .2rem;
+    top: .2rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    background: white;
+    font-size: .8rem;
+  }
+  .journey-status:has(.journey-arrow) {
+    display: none;
+  }
+  .journey-status {
+    position: absolute;
+    bottom: .12rem;
+    left: .25rem;
+    padding-inline: .18rem;
+    border-radius: .2rem;
+    background: white;
+    font-size: .8rem;
+  }
+}
+
+@media (max-width: 24rem) and (max-height: 44rem) {
+  .journey-categories {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .journey-picker { padding-block: .3rem; }
+}
+
+@media (min-width: 42.01rem) and (max-width: 55rem) and (max-height: 44rem) {
+  .journey-picker { padding-block: .65rem; }
+  .journey-description { display: none; }
+}

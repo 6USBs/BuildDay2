@@ -1,6 +1,6 @@
 export const details = {
-  title: 'A bank email',
-  description: 'Spot an urgent message and decide how to check it.',
+  title: 'Check an urgent email',
+  description: 'Check a warning from a fictional bank.',
   takeaways: [
     'Open your bank through its usual app.',
     'Pause when a message rushes you.',

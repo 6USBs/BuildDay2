@@ -86,7 +86,7 @@ export function BankEmailJourney({ busy, setBusy, finish }: JourneyProps) {
           </p>
           <p>We noticed unusual activity. Sign in within 30 minutes to keep using your account.</p>
         </div>
-        <p>What would you do?</p>
+        <p>Look at the sender and what they ask you to do. How would you check?</p>
         <div className="actions">
           <button
             onClick={() =>

@@ -7,6 +7,7 @@ type VerificationProps = {
   step: number;
   channel: 'email' | 'text message';
   busy: boolean;
+  context?: string;
   session: Pick<ReturnType<typeof usePracticeSession>, 'code' | 'error' | 'resend' | 'verify'>;
   onVerified: () => void;
 };
@@ -16,6 +17,7 @@ export function VerificationStep({
   step,
   channel,
   busy,
+  context,
   session,
   onVerified,
 }: VerificationProps) {
@@ -30,6 +32,11 @@ export function VerificationStep({
       error={session.error}
       revision={revision}
     >
+      {context && (
+        <p>
+          <strong>{context}</strong>
+        </p>
+      )}
       <p>Open the practice {channel} and enter the code.</p>
       <div key={revision}>
         <details className="sample">

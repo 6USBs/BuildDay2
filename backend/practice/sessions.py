@@ -9,6 +9,7 @@ import time
 SESSION_SECONDS = 15 * 60
 MAX_SESSIONS = 500
 MAX_ATTEMPTS = 5
+MFA_PRACTICE_ACCOUNT = {"username": "practice-learner", "password": "apple-drum-moon"}
 PASSWORD_KEY = secrets.token_bytes(32)
 sessions = {}
 session_lock = threading.Lock()
@@ -43,7 +44,7 @@ def dispatch(method, path, session_id, body):
     expire_sessions()
     if method == "POST" and path == "/api/sessions":
         journey = body.get("journey")
-        if journey not in ("bank", "phone", "password"):
+        if journey not in ("bank", "phone", "password", "mfa", "signup", "recovery"):
             raise ApiError(400, "Choose a practice journey.")
         if len(sessions) >= MAX_SESSIONS:
             raise ApiError(503, "The demo is busy. Please try again shortly.")
@@ -55,6 +56,13 @@ def dispatch(method, path, session_id, body):
                 raise ApiError(400, "Enter a practice password of up to 120 characters.")
             session.update(stage="signin", digest=password_digest(session_id, password), attempts=0)
             result = {}
+        elif journey == "mfa":
+            session.update(
+                stage="signin",
+                digest=password_digest(session_id, MFA_PRACTICE_ACCOUNT["password"]),
+                attempts=0,
+            )
+            result = {"account": MFA_PRACTICE_ACCOUNT}
         else:
             result = new_code(session)
         sessions[session_id] = session
@@ -79,6 +87,8 @@ def dispatch(method, path, session_id, body):
         return 200, new_code(session)
 
     if session["attempts"] >= MAX_ATTEMPTS:
+        if session["journey"] == "mfa" and expected_stage == "signin":
+            raise ApiError(429, "Too many tries. Restart this practice sign-in.")
         raise ApiError(429, "Too many tries. Get a new code or reset the practice password.")
 
     if path == "/api/sign-in":

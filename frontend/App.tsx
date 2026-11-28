@@ -6,6 +6,7 @@ import { JourneyReview } from './practice/JourneyReview';
 export function App() {
   const [journey, setJourney] = useState<Journey | null>(null);
   const [review, setReview] = useState<{ step: number; feedback: string } | null>(null);
+  const [completed, setCompleted] = useState<ReadonlySet<Journey>>(() => new Set());
   const [large, setLarge] = useState(false);
   const [busy, setBusy] = useState(false);
   const launchButton = useRef<HTMLButtonElement | null>(null);
@@ -43,6 +44,7 @@ export function App() {
       <main id="main" className="wrap" tabIndex={-1}>
         <JourneyPicker
           hidden={!!journey}
+          completed={completed}
           onStart={(id, button) => {
             launchButton.current = button;
             setJourney(id);
@@ -65,7 +67,10 @@ export function App() {
               <current.Component
                 busy={busy}
                 setBusy={setBusy}
-                finish={(step, feedback) => setReview({ step, feedback })}
+                finish={(step, feedback) => {
+                  setReview({ step, feedback });
+                  if (journey) setCompleted((previous) => new Set([...previous, journey]));
+                }}
               />
             )}
           </section>
