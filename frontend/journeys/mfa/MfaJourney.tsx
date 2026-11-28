@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DeliveryChoice } from '../../practice/DeliveryChoice';
 import type { PracticeAccount } from '../../practice/api';
 import { PracticePasswordField } from '../../practice/password/PracticePasswordField';
 import { PracticeButton, Step, type JourneyProps } from '../../practice/Step';
@@ -11,7 +12,7 @@ import { PasskeyPractice } from './PasskeyPractice';
 const sceneImage = new URL('./images/text-message.svg?no-inline', import.meta.url).href;
 
 export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
-  const [screen, setScreen] = useState<'start' | 'sign-in' | 'verify' | 'success' | 'unexpected'>(
+  const [screen, setScreen] = useState<'start' | 'sign-in' | 'delivery' | 'verify' | 'success' | 'unexpected'>(
     'start',
   );
   const [account, setAccount] = useState<PracticeAccount | null>(null);
@@ -76,7 +77,7 @@ export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
             void session.signIn(password, () => {
               setAccount(null);
               setPassword('');
-              setScreen('verify');
+              setScreen('delivery');
             });
           }}
         >
@@ -102,11 +103,25 @@ export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
     );
   }
 
+  if (screen === 'delivery') {
+    return (
+      <DeliveryChoice journey={details.title} step={2} channel="sms" busy={busy} error={session.error}
+        retryingLive={session.liveChannel === 'sms'}
+        onSend={(delivery) => void session.changeDelivery(delivery, () => setScreen('verify'))} />
+    );
+  }
+
   if (screen === 'verify') {
     return (
       <VerificationStep
         journey={details.title}
-        step={2}
+        step={3}
+        onExpired={restart}
+        onLiveResend={() => {
+          session.setError('');
+          setScreen('delivery');
+        }}
+        onUseSimulation={() => void session.changeDelivery({ delivery: 'simulated' }, () => {})}
         channel="text message"
         busy={busy}
         context="You started this sign-in."
@@ -118,7 +133,7 @@ export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
 
   if (screen === 'success') {
     return (
-      <Step journey={details.title} number={3} title="You’re signed in">
+      <Step journey={details.title} number={4} title="You’re signed in">
         <div className="feedback">
           <p>You started the sign-in and entered the code on the same screen.</p>
         </div>
@@ -133,7 +148,7 @@ export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
   return (
     <Step
       journey={details.title}
-      number={4}
+      number={5}
       title={recognised ? 'Someone asks for the code' : 'A new code arrives'}
       error={recognitionError}
     >
@@ -187,14 +202,14 @@ export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
           <div className="actions">
             <button
               type="button"
-              onClick={() => finish(5, 'You kept the code private. You didn’t start this sign-in.')}
+              onClick={() => finish(6, 'You kept the code private. You didn’t start this sign-in.')}
             >
               Keep the code private
             </button>
             <PracticeButton
               onClick={() =>
                 finish(
-                  5,
+                  6,
                   'Sharing the code could let someone into your account. You didn’t start this sign-in.',
                 )
               }

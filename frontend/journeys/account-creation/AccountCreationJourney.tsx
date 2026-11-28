@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react';
+import type { Delivery } from '../../practice/api';
 import { PasswordCoach } from '../../practice/PasswordCoach';
 import { Step, type JourneyProps } from '../../practice/Step';
 import { usePracticeSession } from '../../practice/usePracticeSession';
 import { VerificationStep } from '../../practice/VerificationStep';
 import { BasketSummary, ProductList } from './PracticeBasket';
-import { EmailChoice } from './EmailChoice';
+import { DeliveryChoice } from '../../practice/DeliveryChoice';
 import { ShoppingReview } from './ShoppingReview';
 import { ShopAccountSteps } from './ShopAccountSteps';
 import { details } from './details';
@@ -23,6 +24,7 @@ export function AccountCreationJourney({ busy, setBusy, onLeave, onComplete, con
   const [screen, setScreen] = useState<'shop' | 'basket' | 'details' | 'password' | 'email' | 'verify' | 'checkout' | 'account' | 'success'>('shop');
   const [guided, setGuided] = useState(true);
   const [basket, setBasket] = useState<string[]>([]);
+  const [emailChoice, setEmailChoice] = useState<Delivery>();
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [accountFeedback, setAccountFeedback] = useState('');
@@ -30,22 +32,17 @@ export function AccountCreationJourney({ busy, setBusy, onLeave, onComplete, con
   const session = usePracticeSession(setBusy);
   const journey = details.title;
 
-  function startVerification() {
-    return session.beginShop(password, () => {
-      setName('');
-      setPassword('');
-      setScreen('verify');
-    });
-  }
-
   function submitPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!password.trim()) {
       session.setError('Enter an example password or try three random words first.');
       return;
     }
-    session.setError('');
-    setScreen('email');
+    void session.beginShop(password, () => {
+      setName('');
+      setPassword('');
+      setScreen('email');
+    });
   }
 
   function removeProduct(id: string) {
@@ -95,31 +92,38 @@ export function AccountCreationJourney({ busy, setBusy, onLeave, onComplete, con
         );
       case 'details':
         return (
-          <Step journey={journey} number={3} title="Enter your practice details" error={session.error}>
-            <Help guided={guided} message="Type the example name below. The practice email is already filled in." />
-            <form onSubmit={(event) => {
-              event.preventDefault();
+          <DeliveryChoice
+            journey={journey}
+            step={3}
+            channel="email"
+            practiceEmail={practiceEmail}
+            busy={busy}
+            error={session.error}
+            registrationDetails={(
+              <>
+                <p>Use a fictional name for this practice account.</p>
+                <Help guided={guided} message="Type a made-up name and choose where to receive your verification code later." />
+                <label htmlFor="practice-name">Practice name (for example, Jamie Reed)</label>
+                <input id="practice-name" value={name} maxLength={80} autoComplete="off" required
+                  aria-invalid={!!session.error} aria-describedby="error"
+                  onChange={(event) => setName(event.target.value)} />
+              </>
+            )}
+            onSend={(delivery) => {
               if (!name.trim()) {
                 session.setError('Enter a made-up name, such as Jamie Reed.');
                 return;
               }
               session.setError('');
+              setEmailChoice(delivery);
               setScreen('password');
-            }}>
-              <label htmlFor="practice-name">Practice name (for example, Jamie Reed)</label>
-              <input id="practice-name" value={name} maxLength={80} autoComplete="off"
-                aria-invalid={!!session.error} aria-describedby="error"
-                onChange={(event) => setName(event.target.value)} />
-              <label htmlFor="practice-email">Practice email</label>
-              <input id="practice-email" value={practiceEmail} readOnly />
-              <div className="actions"><button>Continue</button></div>
-            </form>
-          </Step>
+            }}
+          />
         );
       case 'password':
         return (
           <Step journey={journey} number={4} title="Create a practice password" busy={busy} error={session.error}>
-            <p>Make up a password.</p>
+            <p>Make up a practice password.</p>
             {guided ? (
               <div className="sample shop-password-tips">
                 <h2><span aria-hidden="true">💡</span> Choosing a password</h2>
@@ -141,9 +145,32 @@ export function AccountCreationJourney({ busy, setBusy, onLeave, onComplete, con
           </Step>
         );
       case 'email':
+        if (emailChoice) {
+          const live = emailChoice.delivery === 'email';
+          return (
+            <Step journey={journey} number={5} title="Let’s verify your email address" busy={busy} error={session.error}>
+              <p>{live ? 'Send a Safe Steps training code to your inbox.' : 'Get a code from your practice inbox.'}</p>
+              <p className="sample"><strong>{live ? emailChoice.destination : practiceEmail}</strong></p>
+              {live && <p>Sending the code shares this address with Twilio and SendGrid for verification.</p>}
+              <div className="actions">
+                <button type="button" disabled={busy} onClick={() => {
+                  void session.changeDelivery(emailChoice, () => {
+                    setEmailChoice(undefined);
+                    setScreen('verify');
+                  });
+                }}>{live ? 'Send my training code' : 'Send a practice email code'}</button>
+                <button type="button" className="secondary" disabled={busy} onClick={() => {
+                  session.setError('');
+                  setEmailChoice(undefined);
+                }}>Change email method</button>
+              </div>
+            </Step>
+          );
+        }
         return (
-          <EmailChoice journey={journey} practiceEmail={practiceEmail} busy={busy} error={session.error}
-            onSend={() => void startVerification()} />
+          <DeliveryChoice journey={journey} step={5} channel="email" practiceEmail={practiceEmail}
+            busy={busy} error={session.error} retryingLive={session.liveChannel === 'email'}
+            onSend={(delivery) => void session.changeDelivery(delivery, () => setScreen('verify'))} />
         );
       case 'verify':
         return (
@@ -156,9 +183,14 @@ export function AccountCreationJourney({ busy, setBusy, onLeave, onComplete, con
             emailSender={shopName}
             guided={guided}
             keepSession
+            onLiveResend={() => {
+              session.setError('');
+              setScreen('email');
+            }}
+            onUseSimulation={() => void session.changeDelivery({ delivery: 'simulated' }, () => {})}
             onExpired={() => {
               session.reset();
-              setScreen('password');
+              setScreen('details');
             }}
             onVerified={() => setScreen('checkout')}
           />
@@ -166,7 +198,7 @@ export function AccountCreationJourney({ busy, setBusy, onLeave, onComplete, con
       case 'checkout':
         return (
           <Step journey={journey} number={7} title="Practice account created">
-            <p>Your practice email is verified. Review your basket and place the simulated order when you’re ready.</p>
+            <p>Email verification is complete. Review your basket and place the simulated order when you’re ready.</p>
             <h2>Order summary</h2>
             <BasketSummary basket={basket} />
             {accountFeedback && <p className="feedback">{accountFeedback}</p>}
@@ -189,7 +221,7 @@ export function AccountCreationJourney({ busy, setBusy, onLeave, onComplete, con
             session={session}
             onExpired={() => {
               session.reset();
-              setScreen('password');
+              setScreen('details');
             }}
             onDone={(feedback) => {
               session.setError('');
