@@ -2,7 +2,7 @@
 
 Safe Steps is a Build Day 2 prototype for practising online safety. It is designed for learners to use on a phone or computer, independently or with a facilitator.
 
-[Run Safe Steps and follow the demo walkthrough](docs/SETUP.md).
+[Setup and run instructions for Flask and React](docs/SETUP.md), including a demo walkthrough.
 
 ## Demo privacy
 

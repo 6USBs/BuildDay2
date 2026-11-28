@@ -1,20 +1,41 @@
 # Safe Steps setup and demo
 
-## Run the demo
+## Install dependencies
 
-Install Node.js 22.12 or later and Python 3.10 or later. The React and TypeScript app is in `frontend/`. The Flask API is in `backend/server.py`.
+From the repository root, with Node.js 22.12 or later and Python 3.10 or later, run:
 
 ```sh
 python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r backend/requirements.txt
+.venv/bin/python -m pip install -r backend/requirements.txt
 npm ci
-npm run api
 ```
 
-In a second terminal, run `npm run dev` and open the local URL printed by Vite (usually http://localhost:5173). Vite forwards API requests to Flask on port 3000. You can also start Flask directly with `.venv/bin/python backend/server.py`.
+## Run in development
 
-For a single-server demo, run `npm run build`, then `npm start` and open http://127.0.0.1:3000. Stop the development API first if it is still running.
+In the first terminal, start the Flask backend:
+
+```sh
+.venv/bin/python backend/server.py
+```
+
+Leave Flask running on port 3000. In a second terminal, from the same repository root, start the React frontend:
+
+```sh
+npm run dev
+```
+
+Open the URL Vite prints, usually <http://localhost:5173>. Vite forwards API requests to Flask. Keep both terminals running while using the app.
+
+## Run the built demo on one server
+
+Stop any Flask process already using port 3000 with `Ctrl+C`. From the repository root, run:
+
+```sh
+npm run build
+.venv/bin/python backend/server.py
+```
+
+Open <http://127.0.0.1:3000>. Flask serves the built frontend and the API from the same address.
 
 ## Walk through a journey
 
