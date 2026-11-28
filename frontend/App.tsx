@@ -75,7 +75,7 @@ export function App() {
               <JourneyReview
                 title={current.title}
                 takeaways={current.takeaways}
-                reflection={journey === 'bank' ? journeys.bank.reflection : undefined}
+                reflection={journey === 'bank' || journey === 'quiz' ? journeys[journey].reflection : undefined}
                 {...review}
                 next={next ? { title: cardTitles[next], open: () => openNext(next) } : undefined}
                 onLeave={leave}
