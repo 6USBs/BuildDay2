@@ -1,6 +1,5 @@
 export const details = {
   title: 'A bank email',
-  icon: '✉',
   description: 'Spot an urgent message and decide how to check it.',
   takeaways: [
     'Open your bank through your usual app or a bookmark you trust.',

@@ -1,6 +1,5 @@
 export const details = {
   title: 'A family phone call',
-  icon: '☎',
   description: 'Check who is calling before sharing details.',
   takeaways: [
     'Hang up and call on a number you already know.',

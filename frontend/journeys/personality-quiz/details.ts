@@ -1,6 +1,5 @@
 export const details = {
   title: 'A personality quiz',
-  icon: '?',
   description: 'Think about who can see the answers you share.',
   takeaways: [
     'A quiz can collect answers that help someone guess your security questions.',

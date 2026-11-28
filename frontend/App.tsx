@@ -35,21 +35,11 @@ export function App() {
           <button type="button" className="brand" disabled={busy} onClick={leave}>
             <span aria-hidden="true">✓</span> Safe Steps
           </button>
-          <button
-            type="button"
-            className="secondary"
-            aria-pressed={large}
-            onClick={() => setLarge(!large)}
-          >
-            Larger text
+          <button type="button" className="secondary" onClick={() => setLarge((enabled) => !enabled)}>
+            {large ? 'Smaller text' : 'Larger text'}
           </button>
         </div>
       </header>
-      <div className="notice">
-        <div className="wrap">
-          <strong>Practice only.</strong> Every account, message and call in this demo is fictional.
-        </div>
-      </div>
       <main id="main" className="wrap" tabIndex={-1}>
         <JourneyPicker
           hidden={!!journey}
@@ -81,10 +71,6 @@ export function App() {
           </section>
         )}
       </main>
-      <footer className="wrap">
-        Safe Steps · Build Day 2{' '}
-        <span>Practice sessions expire automatically. Use fictional details only.</span>
-      </footer>
     </>
   );
 }

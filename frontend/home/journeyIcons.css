@@ -1,0 +1,126 @@
+.journey-icon {
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  margin-bottom: .8rem;
+  border-radius: 1rem;
+  color: #183969;
+  background: #e5eef9;
+  forced-color-adjust: auto;
+}
+
+.journey-icon span {
+  position: relative;
+  display: block;
+  border: .16rem solid currentColor;
+}
+
+.journey-icon span::before,
+.journey-icon span::after {
+  position: absolute;
+  display: block;
+  content: "";
+}
+
+.journey-icon--bank span {
+  width: 2.2rem;
+  height: 1.5rem;
+  border-radius: .2rem;
+  overflow: hidden;
+}
+
+.journey-icon--bank span::before {
+  width: 1.42rem;
+  height: 1.42rem;
+  top: -.87rem;
+  left: .22rem;
+  transform: rotate(45deg);
+  border-right: .16rem solid currentColor;
+  border-bottom: .16rem solid currentColor;
+  border-bottom-right-radius: .2rem;
+}
+
+.journey-icon--phone {
+  color: #513a0f;
+  background: #faebbd;
+}
+
+.journey-icon--phone span {
+  width: 1.3rem;
+  height: 2.05rem;
+  border-radius: .3rem;
+}
+
+.journey-icon--phone span::before {
+  width: .44rem;
+  bottom: .19rem;
+  left: 50%;
+  transform: translateX(-50%);
+  border-bottom: .15rem solid currentColor;
+  border-radius: 1rem;
+}
+
+.journey-icon--phone span::after {
+  inset: .16rem -.55rem;
+  border: .13rem solid currentColor;
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-radius: .5rem;
+}
+
+.journey-icon--quiz {
+  color: #46295e;
+  background: #eee5f6;
+}
+
+.journey-icon--quiz span {
+  width: 1.68rem;
+  height: 1.95rem;
+  border-radius: .22rem;
+}
+
+.journey-icon--quiz span::before {
+  inset: .35rem .25rem;
+  background: repeating-linear-gradient(to bottom, currentColor 0 .13rem, transparent .13rem .39rem);
+}
+
+.journey-icon--password {
+  color: #174535;
+  background: #e1efe7;
+}
+
+.journey-icon--password span {
+  width: 1.8rem;
+  height: 1.27rem;
+  margin-top: .55rem;
+  border-radius: .24rem;
+}
+
+.journey-icon--password span::before {
+  width: .95rem;
+  height: .72rem;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: .16rem solid currentColor;
+  border-bottom: 0;
+  border-radius: .6rem .6rem 0 0;
+}
+
+.journey-icon--password span::after {
+  height: .37rem;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-left: .19rem solid currentColor;
+  border-radius: 1rem;
+}
+
+@media (forced-colors: active) {
+  .journey-icon { border: 1px solid CanvasText; }
+  .journey-icon--quiz span::before {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+}

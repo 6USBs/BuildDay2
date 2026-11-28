@@ -1,4 +1,5 @@
 import { journeys, type Journey } from '../journeys';
+import { JourneyIcon } from './JourneyIcon';
 
 type Props = {
   hidden: boolean;
@@ -41,9 +42,7 @@ export function JourneyPicker({ hidden, onStart }: Props) {
           const item = journeys[id];
           return (
             <article className="card" key={id}>
-              <div className="icon" aria-hidden="true">
-                {item.icon}
-              </div>
+              <JourneyIcon journey={id} />
               <h3>{item.title}</h3>
               <p>{item.description}</p>
               <button

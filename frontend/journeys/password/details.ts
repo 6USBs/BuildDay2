@@ -1,6 +1,5 @@
 export const details = {
   title: 'A stronger password',
-  icon: '⁕',
   description: 'Try three random words and practise signing in.',
   takeaways: [
     'Use a different password for each account. Three random words can make a password easier to remember.',
