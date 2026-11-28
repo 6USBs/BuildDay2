@@ -52,11 +52,11 @@ Email stays in the simulated inbox. The practice name and email address stay in 
 
 For a contact comparison, open **Trusted contacts** and add a fictional example such as Sam or Alder Bank. The list stays in the current tab. The voice-call and urgent-email journeys show the incoming details alongside the practice contact. Answer the practice call from someone claiming to be Sam, hang up, then try choosing the recent-call number before selecting Sam’s saved number to show how the learner can recover.
 
-1. Under **Start here**, choose **Check an urgent email**. Choose Alder Bank or Fern Bank and a simulated delivery time. The example email address is already filled in.
-2. Send a practice code, open the simulated message and enter its six digits. Try a wrong code first to see how the learner can recover.
-3. If you chose tomorrow, select **Jump to tomorrow**. Open the inbox and notice the urgent deadline and unfamiliar sender.
-4. Follow the practice link and submit the prefilled example details to see the consequences. Repeat the journey and choose **Open my usual bank app** to practise checking through a trusted route.
-5. Ask the learner to name one thing they would do if an urgent message arrived on their own device.
+1. Under **Start here**, choose **Urgent email**. Pick **Guided** or **Independent**.
+2. Open the statement reminder and the urgent account warning. Expand the warning’s sender and compare it with the trusted contact.
+3. Choose **Open my usual bank app** or **Use a trusted contact** and check for a matching alert.
+4. Explore the email-link branch using the prefilled examples. Try backing out or submitting the examples and then checking with the bank.
+5. Retry from the inbox and ask the learner which route they would use on their own device.
 
 For a pilot session, use **Practice tips → Try a before-and-after check** before and after the journey. Keep the tab open to preserve the learner’s answers during the visit.
 
