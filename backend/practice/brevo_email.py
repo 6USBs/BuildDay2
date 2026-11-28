@@ -19,14 +19,8 @@ class EmailLimited(Exception):
     pass
 
 
-def pilot_destinations():
-    if os.getenv("SAFE_STEPS_LIVE_EMAIL") != "1" or not os.getenv("BREVO_API_KEY", "").strip():
-        return set()
-    return {
-        value.strip().lower()
-        for value in os.getenv("SAFE_STEPS_TEST_EMAIL_RECIPIENTS", "").split(",")
-        if value.strip()
-    }
+def enabled():
+    return os.getenv("SAFE_STEPS_LIVE_EMAIL", "1") == "1" and bool(os.getenv("BREVO_API_KEY", "").strip())
 
 
 def send(destination, code):

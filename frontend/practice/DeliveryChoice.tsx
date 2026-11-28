@@ -87,7 +87,8 @@ export function DeliveryChoice({
               autoComplete={email ? 'email' : 'tel'} aria-describedby="delivery-privacy" required />
             <p id="delivery-privacy">
               When you request a code, you agree to share this {email ? 'address with Brevo' : 'number with Twilio'} for delivery.
-              Live delivery is limited to pilot recipients. You can switch to simulation at any time.
+              {email ? ' Use an address you can open.' : ' Live SMS is limited to pilot recipients.'}
+              {' '}You can switch to simulation at any time.
             </p>
           </>
         ) : (
