@@ -38,7 +38,6 @@ jobs:
                   npm run build
                   chmod +w dist
                   touch dist/.nojekyll
-              working-directory: frontend
               env:
                   PUBLIC_BACKEND_URL: https://buildday2.tend-to.dev/api/$PATH$
 
@@ -48,7 +47,7 @@ jobs:
             - name: Upload artifact
               uses: actions/upload-pages-artifact@v5
               with:
-                  path: "frontend/dist"
+                  path: "dist"
 
             - name: Deploy to GitHub Pages
               id: deployment
