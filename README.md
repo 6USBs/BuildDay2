@@ -8,13 +8,13 @@ Secure Step is a Build Day 2 prototype for practising online safety. It is desig
 
 ## Demo privacy
 
-All contacts, services, messages and calls are fictional. Trusted contacts, example sign-up details, and learning-check answers stay in browser memory and clear when the tab reloads or closes. Flask checks simulated codes and made-up passwords for Practice Shop. It keeps a keyed password digest and temporary challenge data in memory so learners can practise signing back in and resetting the same account. The shop session is discarded at checkout, when the learner leaves, or when it expires after 15 minutes. The demo uses no database or analytics. Simulated delivery is the default. An optional pilot sends requested training codes via Twilio Verify and SendGrid. See the [pilot setup and retention notes](docs/SETUP.md#opt-in-twilio-verification-pilot).
+All contacts, services, messages and calls are fictional. Trusted contacts, example sign-up details, and learning-check answers stay in browser memory and clear when the tab reloads or closes. Flask checks simulated codes and made-up passwords for Practice Shop. It keeps a keyed password digest and temporary challenge data in memory so learners can practise signing back in and resetting the same account. The shop session is discarded at checkout, when the learner leaves, or when it expires after 15 minutes. The demo uses no database or analytics. Simulated delivery is the default. An optional pilot sends requested training codes via Brevo for email and Twilio Verify for SMS. See the [pilot setup and retention notes](docs/SETUP.md#opt-in-email-and-sms-verification-pilot).
 
 ## Later real-device practice
 
 Keep scam scenarios inside the simulator. For real-device verification, a learner would choose email or text, read what the delivery provider receives, and explicitly request a message marked as a Secure Step practice code.
 
-1. Send the contact to the provider over HTTPS. Keep only the provider's challenge ID and expiry in server memory. Keep addresses, phone numbers and codes out of URLs, logs, analytics and backups.
+1. Send the contact to the provider over HTTPS. Keep a keyed verifier and expiry for email, or the provider’s challenge ID for SMS, in server memory. Keep addresses, phone numbers and codes out of URLs, logs, analytics and backups.
 2. Check the submitted code using the challenge ID. Remove that ID on success, cancellation or expiry. Clear the contact field after sending. If a learner requests a resend after leaving that step, ask them to enter the contact again.
 3. Limit requests and guesses, make codes single-use, and check provider settings for cancellation, retries and retention. Keep provider credentials on the server. Keep scheduled outreach outside the pilot so no queue needs to retain contact details.
 

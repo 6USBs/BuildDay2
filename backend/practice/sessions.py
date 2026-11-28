@@ -8,7 +8,7 @@ import threading
 import time
 from collections import deque
 
-from . import twilio_verify
+from . import brevo_email, twilio_verify
 
 SESSION_SECONDS = 15 * 60
 MAX_SESSIONS = 500
@@ -42,6 +42,7 @@ def password_digest(session_id, password):
 
 def new_code(session):
     session.pop("live_sid", None)
+    session.pop("live_email", None)
     previous = session.get("code")
     code = str(100000 + secrets.randbelow(900000))
     while code == previous:
@@ -119,9 +120,9 @@ def provider_request(session_id, session, action):
         result = action()
     except twilio_verify.VerifyExpired:
         raise ApiError(409, "This live code expired. Request it again or switch to simulation.") from None
-    except twilio_verify.VerifyLimited:
+    except (twilio_verify.VerifyLimited, brevo_email.EmailLimited):
         raise ApiError(429, "Please wait before trying again, or switch to simulation.") from None
-    except twilio_verify.VerifyUnavailable:
+    except (twilio_verify.VerifyUnavailable, brevo_email.EmailUnavailable):
         raise ApiError(503, "Live delivery is temporarily unavailable. You can continue with simulation.") from None
     finally:
         session_lock.acquire()
@@ -129,6 +130,21 @@ def provider_request(session_id, session, action):
     if sessions.get(session_id) is not session or session["expires"] <= time.monotonic():
         raise ApiError(410, "This practice session expired. Restart the journey.")
     return result
+
+
+def email_code_digest(session_id, code):
+    return hmac.digest(PASSWORD_KEY, f"email-code:{session_id}:{code}".encode(), hashlib.sha256)
+
+
+def send_live_email(session_id, session, destination):
+    previous = session.get("live_email")
+    while True:
+        code = str(100000 + secrets.randbelow(900000))
+        digest = email_code_digest(session_id, code)
+        if code != session.get("code") and (not previous or not hmac.compare_digest(previous[0], digest)):
+            break
+    provider_request(session_id, session, lambda: brevo_email.send(destination, code))
+    session["live_email"] = (digest, time.monotonic() + LIVE_WINDOW)
 
 
 def change_delivery(session_id, session, body):
@@ -145,7 +161,8 @@ def change_delivery(session_id, session, body):
     if body.get("delivery") != channel:
         raise ApiError(400, "Choose a practice delivery method.")
 
-    allowed = twilio_verify.pilot_destinations(channel)
+    provider = brevo_email if channel == "email" else twilio_verify
+    allowed = provider.pilot_destinations()
     if not allowed:
         raise ApiError(403, "Live delivery is unavailable. Choose the simulated option.")
     destination = body.get("destination")
@@ -178,9 +195,11 @@ def change_delivery(session_id, session, body):
     live_recipients[recipient] = (session_id, now, sends + 1)
     live_sends.append(now)
     session["live_recipient"] = recipient
-    sid = provider_request(session_id, session, lambda: twilio_verify.send(channel, destination))
+    if channel == "email":
+        send_live_email(session_id, session, destination)
+    else:
+        session["live_sid"] = provider_request(session_id, session, lambda: twilio_verify.send(destination))
     session.pop("code", None)
-    session["live_sid"] = sid
     return 200, {"delivery": channel}
 
 
@@ -192,10 +211,17 @@ def verify_live(session_id, session, body):
     if attempts >= MAX_ATTEMPTS:
         raise ApiError(429, "Too many tries. Switch to simulation or start again later.")
     session["live_attempts"] = attempts + 1
-    if not provider_request(session_id, session, lambda: twilio_verify.check(session["live_sid"], code)):
+    if "live_email" in session:
+        digest, expires = session["live_email"]
+        if time.monotonic() >= expires:
+            raise ApiError(409, "This live code expired. Request it again or switch to simulation.")
+        approved = hmac.compare_digest(digest, email_code_digest(session_id, code))
+    else:
+        approved = provider_request(session_id, session, lambda: twilio_verify.check(session["live_sid"], code))
+    if not approved:
         raise ApiError(422, "That code did not match. Check your message and try again.")
     if session["journey"] == "shop":
-        for key in ("live_sid", "live_recipient", "live_attempts"):
+        for key in ("live_email", "live_recipient", "live_attempts"):
             session.pop(key, None)
         session.update(stage="ready", attempts=0)
     else:
@@ -206,7 +232,10 @@ def verify_live(session_id, session, body):
 def dispatch(method, path, session_id, body):
     expire_sessions()
     if method == "GET" and path == "/api/delivery-options":
-        return 200, {channel: bool(twilio_verify.pilot_destinations(channel)) for channel in ("email", "sms")}
+        return 200, {
+            "email": bool(brevo_email.pilot_destinations()),
+            "sms": bool(twilio_verify.pilot_destinations()),
+        }
     if method == "POST" and path == "/api/sessions":
         journey = body.get("journey")
         if journey not in ("bank", "phone", "password", "mfa", "signup", "recovery", "shop"):
@@ -250,7 +279,7 @@ def dispatch(method, path, session_id, body):
         raise ApiError(409, "A verification request is already in progress. Please try again shortly.")
     if path == "/api/delivery":
         return change_delivery(session_id, session, body)
-    if "live_sid" in session:
+    if "live_email" in session or "live_sid" in session:
         if path == "/api/verify":
             return verify_live(session_id, session, body)
         raise ApiError(409, "Use the live delivery options to request another code or switch to simulation.")

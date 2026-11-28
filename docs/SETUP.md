@@ -46,26 +46,28 @@ Open <http://127.0.0.1:3000>. Flask serves the built frontend and the API from t
 5. At **Practice account created**, you can optionally choose **Practise signing back in**. Use the same made-up password, enter the simulated text code, and try **Forgot password?** to reset it on the same practice account. Return to checkout when you finish.
 6. At checkout, check your order summary and select **Place practice order**. Use the learning summary to reflect on your confidence, then select **Try independently** to replay with hints available on demand.
 
-Email stays in the simulated inbox by default. The practice name and email address stay in the browser. Flask uses the made-up password to create a temporary keyed digest for the connected sign-in and recovery steps.
+Email stays in the simulated inbox by default. The fictional name and simulated email address stay in the browser. If learners opt into live delivery, their real address goes to Brevo. Flask uses the made-up password to create a temporary keyed digest for the connected sign-in and recovery steps.
 
-## Opt-in Twilio verification pilot
+## Opt-in email and SMS verification pilot
 
-The simulator works without Twilio credentials. Live verification is limited to **Account creation and Strong passwords** email and **Using a sign-in code** SMS. Phishing examples, password-reset emails, unexpected codes, and call scenarios stay in the simulator.
+The simulator works without provider credentials. Live verification is limited to **Account creation and Strong passwords** email and **Using a sign-in code** SMS. Phishing examples, password-reset emails, unexpected codes, and call scenarios stay in the simulator.
 
-1. Create a dedicated Twilio Verify service for Safe Steps with six-digit codes and the standard ten-minute validity window. Enable the required SMS destinations. For email, authenticate a SendGrid sender and connect a clearly labelled Safe Steps training template to the Verify service.
-2. Set the following in the backend service environment on Vultr, with secrets and pilot recipient lists kept outside Git and the frontend build. Restart the backend service after changing its environment.
+1. For email, use the Brevo transactional email setup shown in `backend/exp.py`. The default sender is `mail@tend-to.dev`. Confirm that the sender is approved in Brevo. Flask generates and checks the email code. For SMS, use a dedicated Twilio Verify service with six-digit codes and a ten-minute validity window.
+2. Set the following in the backend service environment on Vultr. Keep secrets and pilot recipient lists outside Git and the frontend build. Restart the backend after changing its environment.
 
    | Setting | Value |
    | --- | --- |
-   | `TWILIO_API_KEY_SID` and `TWILIO_API_KEY_SECRET` | Server-side Twilio API credentials |
-   | `TWILIO_VERIFY_SERVICE_SID` | Dedicated Verify service SID |
+   | `BREVO_API_KEY` | Brevo transactional email API key |
+   | `BREVO_SENDER_EMAIL` | Optional approved sender override |
+   | `TWILIO_API_KEY_SID`, `TWILIO_API_KEY_SECRET`, and `TWILIO_VERIFY_SERVICE_SID` | Server-side credentials and service SID for SMS |
    | `SAFE_STEPS_LIVE_EMAIL` and `SAFE_STEPS_LIVE_SMS` | Set each approved channel to `1` |
    | `SAFE_STEPS_TEST_EMAIL_RECIPIENTS` | Comma-separated approved email addresses |
    | `SAFE_STEPS_TEST_SMS_RECIPIENTS` | Comma-separated approved numbers in international format, including `+` and country code |
 
-3. Run a single Flask/Gunicorn worker for this pilot. Sessions and send limits are process-local. Additional workers or replicas require a shared store before enabling live delivery. Check that the service can reach the Verify API over HTTPS and that the published frontend can access the backend API.
-4. From the published app, try both channels with an approved recipient. Check a wrong code, successful verification, and **Switch to simulation**. Requesting another live message requires re-entering the same destination. Twilio may reuse the code during its validity window. The demo applies a 30-second cooldown, up to three sends per recipient and 30 sends across the pilot within the ten-minute window, and five guesses per session. A destination stays reserved to its requesting session during the window.
-5. Review Twilio and SendGrid retention and access before participant testing. Codes and destinations are excluded from application logs. The app keeps only a temporary provider challenge ID, counters and a keyed destination fingerprint. Provider retention is separate. Set either feature flag to `0` to turn off new live sends for that channel.
+3. Run a single Flask/Gunicorn worker for this pilot. Sessions and send limits are process-local. Additional workers or replicas require a shared store before enabling live delivery. Check that the service can reach the providers over HTTPS and that the published frontend can access the backend API.
+4. From the published app, try each enabled channel with an approved recipient. Check a wrong code, successful verification, resend and **Switch to simulation**. A successful Brevo resend replaces the old email code. Twilio may reuse the SMS code while it is valid. The pilot applies a 30-second cooldown, up to three sends per recipient and 30 sends across the pilot within the ten-minute window, and five guesses per session.
+5. Review provider retention and access before participant testing. Flask keeps a temporary keyed code digest for email or a provider challenge ID for SMS, plus counters and a keyed destination fingerprint. Clear either channel flag to turn off new live sends.
+
 
 ## Walk through a bank email
 
