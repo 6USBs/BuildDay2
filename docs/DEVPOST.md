@@ -38,7 +38,7 @@ While designing the exercises, we found it useful to ask what action a learner s
 
 ## What's next for Secure Step
 
-We’ll start with a small group of older learners in County Durham. We want to see whether they can choose a trusted route in a fresh scenario without prompting, and how confident they feel doing it. Our first-100-user plan is five community hosts reaching 20 learners each. We’d like to test whether a council programme or sponsor will fund workshop delivery while keeping the simulator free for learners.
+We’ll start with a small group of older learners. We want to see whether they can choose a trusted route in a fresh scenario without prompting, and how confident they feel doing it. Our first-100-user plan is five community hosts reaching 20 learners each. We’d like to test whether a council programme or sponsor will fund workshop delivery while keeping the simulator free for learners.
 
 **Built with**
 
@@ -47,7 +47,3 @@ React, TypeScript, Vite, Python, Flask, GitHub Pages, Twilio Verify, SendGrid
 **Try it out**
 
 [Live demo](https://6usbs.github.io/BuildDay2/) · [GitHub repository](https://github.com/6USBs/BuildDay2)
-
-**Demo video**
-
-Add the demo recording link here once it’s available.
