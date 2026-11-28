@@ -37,8 +37,7 @@ export function PasswordCoach({ password, onChange }: {
         </PracticeButton>
       </div>
       <p className="password-guidance">
-        Three unrelated words can make a password longer and easier to remember. The rating and
-        generated examples are for practice only.
+        Three unrelated words can make a password longer and easier to remember.
       </p>
     </>
   );

@@ -57,19 +57,6 @@
   border-radius: 1rem;
   background: #f8fafc;
 }
-.shop-notice {
-  margin: 1rem 0 0;
-  max-width: none;
-  padding: .65rem 1rem;
-  background: #fef3c7;
-  color: #78350f;
-  text-align: center;
-  border-radius: .65rem;
-}
-.shop-shell .shop-notice {
-  margin: 0;
-  border-radius: 1rem 1rem 0 0;
-}
 .shop-header {
   display: flex;
   align-items: center;
@@ -79,6 +66,7 @@
   padding: .55rem clamp(1rem, 4vw, 2rem);
   background: #174b47;
   color: white;
+  border-radius: 1rem 1rem 0 0;
 }
 .shop-header strong { font-size: 1.25rem; }
 .shop-header button {

@@ -30,12 +30,11 @@ export function EmailChoice({ journey, practiceEmail, busy, error, onSend }: Pro
         <>
           <label htmlFor="verify-practice-email">Your practice email address</label>
           <input id="verify-practice-email" type="email" value={practiceEmail} readOnly />
-          <p>We’ll put a verification message in your virtual inbox. No real email will be sent.</p>
-          <button type="button" disabled={busy} onClick={onSend}>Send a practice email code</button>
+          <div className="actions"><button type="button" disabled={busy} onClick={onSend}>Send a practice email code</button></div>
         </>
       ) : (
         <div className="sample">
-          <p><strong>Interactive design preview.</strong> Live email delivery is unavailable in this demo. Select the practice inbox to continue.</p>
+          <p>Select the practice inbox to receive a code.</p>
         </div>
       )}
     </Step>
