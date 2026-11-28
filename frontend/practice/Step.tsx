@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { TrustedContact } from '../trust/contacts';
 
-export type FinishJourney = (step: number, feedback: string) => void;
+export type FinishJourney = (step: number, feedback: string, evidence?: readonly string[]) => void;
 
 export type JourneyProps = {
   contacts: readonly TrustedContact[];

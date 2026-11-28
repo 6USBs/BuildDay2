@@ -7,7 +7,7 @@ import type { TrustedContact } from './trust/contacts';
 
 export function App() {
   const [journey, setJourney] = useState<Journey | null>(null);
-  const [review, setReview] = useState<{ step: number; feedback: string } | null>(null);
+  const [review, setReview] = useState<{ step: number; feedback: string; evidence?: readonly string[] } | null>(null);
   const [completed, setCompleted] = useState<ReadonlySet<Journey>>(() => new Set());
   const [contacts, setContacts] = useState<TrustedContact[]>([]);
   const [busy, setBusy] = useState(false);
@@ -27,6 +27,9 @@ export function App() {
   }
 
   const current = journey ? journeys[journey] : null;
+  const reflection = journey === 'bank' || journey === 'quiz' || journey === 'shopping' || journey === 'permissions'
+    ? journeys[journey].reflection
+    : undefined;
 
   return (
     <>
@@ -59,7 +62,7 @@ export function App() {
               <JourneyReview
                 title={current.title}
                 takeaways={current.takeaways}
-                reflection={journey === 'bank' || journey === 'quiz' ? journeys[journey].reflection : undefined}
+                reflection={reflection}
                 {...review}
                 onLeave={leave}
                 onRestart={() => setReview(null)}
@@ -71,8 +74,8 @@ export function App() {
                 setBusy={setBusy}
                 onLeave={leave}
                 onComplete={completeJourney}
-                finish={(step, feedback) => {
-                  setReview({ step, feedback });
+                finish={(step, feedback, evidence) => {
+                  setReview({ step, feedback, evidence });
                   completeJourney();
                 }}
               />

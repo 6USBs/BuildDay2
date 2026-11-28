@@ -1,18 +1,25 @@
 import { Step } from '../../practice/Step';
+import { BasketSummary } from './PracticeBasket';
 import { ConfidenceCheck } from '../../practice/ConfidenceCheck';
 
 type Props = {
   title: string;
   takeaways: string[];
   guided: boolean;
+  basket: string[];
   onLeave: () => void;
   onReplay: (guided: boolean) => void;
 };
 
-export function ShoppingReview({ title, takeaways, guided, onLeave, onReplay }: Props) {
+export function ShoppingReview({ title, takeaways, guided, basket, onLeave, onReplay }: Props) {
   return (
     <Step journey={title} number={8} title="Well done!">
       <p>You’ve completed your practice shopping journey.</p>
+      <details className="sample">
+        <summary>Practice receipt</summary>
+        <BasketSummary basket={basket} />
+        <p>No money was charged.</p>
+      </details>
       <h2>What you’ve learned</h2>
       <ul>
         <li>Creating a strong, unique password</li>

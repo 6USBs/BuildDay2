@@ -54,6 +54,14 @@ export function BankEmailJourney({ finish, contacts }: JourneyProps) {
     setScreen('inbox');
   }
 
+  const evidence = activeMessage === 'urgent'
+    ? ['The email used a familiar bank name, but the full sender address differed from the bank’s example contact.',
+      'It gave you 30 minutes to act.',
+      'It asked you to sign in through the message. The bank’s trusted route showed no restriction.']
+    : ['The reminder gave you no deadline.',
+      'You could find the statement through your usual app.',
+      'The bank confirmed that the statement was ready.'];
+
   function trustedFeedback() {
     if (activeMessage === 'routine') {
       return 'You confirmed the statement was ready by checking through a trusted route. You can use that same habit for unexpected messages.';
@@ -62,6 +70,27 @@ export function BankEmailJourney({ finish, contacts }: JourneyProps) {
     if (followedLink) return 'You backed out of the lookalike page and checked through a trusted route. The email tried to rush you into sharing your password.';
     return 'You checked independently. The bank confirmed there was no account restriction, and you kept your password private.';
   }
+
+  const messageList = (
+    <section className="bank-inbox-list" aria-label="Inbox messages">
+      <header className="practice-inbox-header">
+        <h2>Inbox</h2>
+        <span>{opened.length < 2 ? `${2 - opened.length} unread` : '2 messages'}</span>
+      </header>
+      {(['urgent', 'routine'] as const).map((id) => (
+        <button type="button" className="practice-email-row bank-message-row" key={id}
+          aria-current={screen === id ? 'true' : undefined}
+          onClick={() => openMessage(id)}>
+          <span className="practice-email-avatar" aria-hidden="true">A</span>
+          <span className="practice-email-subject">
+            <strong>{bank}</strong>
+            <span>{messages[id].subject}</span>
+          </span>
+          <span className="practice-email-time">{messages[id].time}</span>
+        </button>
+      ))}
+    </section>
+  );
 
   if (screen === 'inbox') {
     return (
@@ -76,23 +105,7 @@ export function BankEmailJourney({ finish, contacts }: JourneyProps) {
             aria-pressed={!guided} onClick={() => setGuided(false)}>Independent</button>
         </div>
         {guided && <p className="bank-email-prompt">Open a message and look at what it asks you to do.</p>}
-        <section className="practice-inbox" aria-label="Inbox messages">
-          <header className="practice-inbox-header">
-            <h2>Inbox</h2>
-            <span>{opened.length < 2 ? `${2 - opened.length} unread` : '2 messages'}</span>
-          </header>
-          {(['urgent', 'routine'] as const).map((id) => (
-            <button type="button" className="practice-email-row bank-message-row" key={id}
-              onClick={() => openMessage(id)}>
-              <span className="practice-email-avatar" aria-hidden="true">A</span>
-              <span className="practice-email-subject">
-                <strong>{bank}</strong>
-                <span>{messages[id].subject}</span>
-              </span>
-              <span className="practice-email-time">{messages[id].time}</span>
-            </button>
-          ))}
-        </section>
+        <div className="practice-inbox">{messageList}</div>
       </Step>
     );
   }
@@ -104,15 +117,23 @@ export function BankEmailJourney({ finish, contacts }: JourneyProps) {
 
     return (
       <Step journey={details.title} number={2} title={message.subject}>
-        <div className="practice-inbox">
-          <header className="practice-inbox-header"><h2>Practice email</h2><span>{message.time}</span></header>
-          <div className="practice-email-body">
-            <p><strong>From</strong> {bank}</p>
-            <details>
-              <summary>Show sender address</summary>
-              <p>{sender}</p>
-            </details>
-            <p>{message.body}</p>
+        <div className="practice-inbox bank-mail-layout">
+          {messageList}
+          <div className="bank-mail-open">
+            <header className="practice-inbox-header"><h2>Practice email</h2><span>{message.time}</span></header>
+            <div className="bank-mail-back"><PracticeButton onClick={() => setScreen('inbox')}>Back to inbox</PracticeButton></div>
+            <div className="practice-email-body">
+              <p><strong>From</strong> {bank}</p>
+              <details>
+                <summary>Show sender address</summary>
+                <p>{sender}</p>
+              </details>
+              <p>{message.body}</p>
+              {trustedAddress && (
+                <CompareContact name={bank} source={saved?.email ? 'Saved contact' : 'Example contact'}
+                  incoming={sender} saved={trustedAddress} channel="email" />
+              )}
+            </div>
           </div>
         </div>
         {guided ? (
@@ -123,12 +144,8 @@ export function BankEmailJourney({ finish, contacts }: JourneyProps) {
             <p>Check the full sender address, whether there is a deadline, and what the email asks for.</p>
           </details>
         )}
-        {trustedAddress && (
-          <CompareContact name={bank} source={saved?.email ? 'Saved contact' : 'Example contact'}
-            incoming={sender} saved={trustedAddress} channel="email" />
-        )}
         <p>What would you do next?</p>
-        <div className="actions">
+        <div className="bank-email-decisions">
           <button type="button" onClick={() => setScreen('app')}>Open my usual bank app</button>
           <button type="button" onClick={() => setScreen('contact')}>Use a trusted contact</button>
           <button type="button" onClick={() => {
@@ -136,7 +153,6 @@ export function BankEmailJourney({ finish, contacts }: JourneyProps) {
             setScreen('login');
           }}>Follow the email link</button>
         </div>
-        <div className="actions"><PracticeButton onClick={() => setScreen('inbox')}>Back to inbox</PracticeButton></div>
       </Step>
     );
   }
@@ -152,12 +168,13 @@ export function BankEmailJourney({ finish, contacts }: JourneyProps) {
         )}
         <div className="sample">
           <h2>{contactRoute ? 'Simulated response from your bank' : routine ? 'Statements' : 'Account alerts'}</h2>
+          <p><strong>{routine ? 'Statement available' : 'No account restriction found'}</strong></p>
           <p>{routine ? 'Your monthly statement is ready, as the reminder said.'
-            : 'There is no alert about your account being locked.'}</p>
+            : 'The bank shows no matching alert for the email’s claim.'}</p>
         </div>
         <p>You checked through a route you already know. On your own device, which route would you use?</p>
         <div className="actions">
-          <button type="button" onClick={() => finish(4, trustedFeedback())}>Review what you learned</button>
+          <button type="button" onClick={() => finish(4, trustedFeedback(), evidence)}>Review what you learned</button>
           <PracticeButton onClick={returnToInbox}>Try again from the inbox</PracticeButton>
         </div>
       </Step>
@@ -183,7 +200,7 @@ export function BankEmailJourney({ finish, contacts }: JourneyProps) {
         <p>This practice link leads to the bank’s statement page. You can also find the same statement by opening your usual app directly.</p>
         <div className="actions">
           <button type="button" onClick={() => setScreen('app')}>Open my usual bank app</button>
-          <button type="button" onClick={() => finish(4, 'This link led to the expected statement. Opening your usual app directly is a habit you can use when you’re unsure about a message.')}>
+          <button type="button" onClick={() => finish(4, 'This link led to the expected statement. Opening your usual app directly is a habit you can use when you’re unsure about a message.', evidence)}>
             Review what you learned
           </button>
           <button type="button" onClick={returnToInbox}>Try the other message</button>

@@ -29,25 +29,24 @@
 .quiz-post-image {
   display: block;
   width: 100%;
-  height: clamp(7rem, 22vw, 11rem);
+  height: clamp(5rem, 16vw, 7rem);
   object-fit: contain;
   background: #f1e9f6;
 }
 .quiz-post-content { padding: 1rem; }
-.quiz-answer-review {
-  list-style: none;
-  padding: 0;
-}
-.quiz-answer-review li {
-  margin-block: .65rem;
-  padding: .7rem;
-  background: var(--sample);
-  border-left: .25rem solid var(--accent);
-}
-.quiz-answer-review li.quiz-answer-risk {
+.quiz-question { margin-block: .85rem; }
+.quiz-question-result { padding: .3rem; }
+.quiz-question-result p { margin-bottom: 0; }
+.quiz-question.quiz-answer-risk {
   background: #fff4d9;
   border-color: #98611c;
 }
-.quiz-answer-review p { margin-bottom: 0; }
-.quiz-text-answer { margin-block: 1rem; }
-.quiz-text-answer p { margin-bottom: .35rem; color: var(--muted); }
+.quiz-text-answer label {
+  min-height: 0;
+  padding: 0;
+  margin: 0 0 .35rem;
+}
+.quiz-text-answer p {
+  margin: .35rem 0 0;
+  color: var(--muted);
+}

@@ -4,7 +4,7 @@ import { PasswordCoach } from '../../practice/PasswordCoach';
 import { Step, type JourneyProps } from '../../practice/Step';
 import { usePracticeSession } from '../../practice/usePracticeSession';
 import { VerificationStep } from '../../practice/VerificationStep';
-import { BasketSummary, ProductList } from './PracticeBasket';
+import { BasketSummary, ProductList, basketTotal } from './PracticeBasket';
 import { DeliveryChoice } from '../../practice/DeliveryChoice';
 import { ShoppingReview } from './ShoppingReview';
 import { ShopAccountSteps } from './ShopAccountSteps';
@@ -13,6 +13,7 @@ import './shop.css';
 
 const shopName = 'Practice Shop';
 const practiceEmail = 'jamie@example.invalid';
+const checkoutStages = ['Basket', 'Account', 'Verify', 'Order'] as const;
 
 function Help({ guided, message }: { guided: boolean; message: string }) {
   return guided ? <p>{message}</p> : (
@@ -124,22 +125,17 @@ export function AccountCreationJourney({ busy, setBusy, onLeave, onComplete, con
         return (
           <Step journey={journey} number={4} title="Create a practice password" busy={busy} error={session.error}>
             <p>Make up a practice password.</p>
-            {guided ? (
-              <div className="sample shop-password-tips">
-                <h2><span aria-hidden="true">💡</span> Choosing a password</h2>
-                <ul>
-                  <li>Leave out personal details someone could guess, such as your name, birthday or pet’s name.</li>
-                  <li>Try three everyday words you know and can remember. Pick words that are unrelated to each other and avoid familiar phrases.</li>
-                  <li>Use a different password for each account. Reusing one means a leak from one service could put your other accounts at risk.</li>
-                </ul>
-                <p>Try the three-word button, then swap in a familiar, unrelated word and see how the feedback changes.</p>
-              </div>
-            ) : (
-              <Help guided={false} message="Try three unrelated words you can remember. Leave out personal details like birthdays and pet names." />
-            )}
-            <p className="sample"><strong><span aria-hidden="true">💡 </span>Password manager.</strong> A password manager can create and remember a different password for each account.</p>
             <form onSubmit={submitPassword}>
               <PasswordCoach password={password} onChange={setPassword} />
+              <details className="sample shop-password-tips">
+                <summary>Password tips</summary>
+                <ul>
+                  <li>Choose unrelated words you can remember. Leave out birthdays, names and familiar phrases.</li>
+                  <li>Use a unique password for every account so a leak from one service can’t expose your other accounts.</li>
+                  <li>A password manager can create and remember a different password for each account.</li>
+                </ul>
+                {guided && <p>Try the three-word example, change one word, and see what the feedback says.</p>}
+              </details>
               <div className="actions"><button disabled={busy}>Continue to email verification</button></div>
             </form>
           </Step>
@@ -149,8 +145,16 @@ export function AccountCreationJourney({ busy, setBusy, onLeave, onComplete, con
           const live = emailChoice.delivery === 'email';
           return (
             <Step journey={journey} number={5} title="Let’s verify your email address" busy={busy} error={session.error}>
-              <p>{live ? 'Send a Safe Steps training code to your inbox.' : 'Get a code from your practice inbox.'}</p>
-              <p className="sample"><strong>{live ? emailChoice.destination : practiceEmail}</strong></p>
+              <div className="sample shop-delivery-card">
+                <div>
+                  <h2>{live ? 'Your email inbox' : 'Practice inbox'}</h2>
+                  <p>{live ? emailChoice.destination : practiceEmail}</p>
+                </div>
+                <button type="button" className="secondary" disabled={busy} onClick={() => {
+                  session.setError('');
+                  setEmailChoice(undefined);
+                }}>Change method</button>
+              </div>
               {live && <p>Sending the code shares this address with Twilio and SendGrid for verification.</p>}
               <div className="actions">
                 <button type="button" disabled={busy} onClick={() => {
@@ -159,10 +163,6 @@ export function AccountCreationJourney({ busy, setBusy, onLeave, onComplete, con
                     setScreen('verify');
                   });
                 }}>{live ? 'Send my training code' : 'Send a practice email code'}</button>
-                <button type="button" className="secondary" disabled={busy} onClick={() => {
-                  session.setError('');
-                  setEmailChoice(undefined);
-                }}>Change email method</button>
               </div>
             </Step>
           );
@@ -235,6 +235,7 @@ export function AccountCreationJourney({ busy, setBusy, onLeave, onComplete, con
           <ShoppingReview
             title={journey}
             takeaways={details.takeaways}
+            basket={basket}
             guided={guided}
             onLeave={onLeave}
             onReplay={(guidedMode) => {
@@ -250,13 +251,17 @@ export function AccountCreationJourney({ busy, setBusy, onLeave, onComplete, con
   }
 
   const previewOpen = basketPreview === screen;
+  const stage = screen === 'shop' || screen === 'basket' ? 0
+    : screen === 'details' || screen === 'password' ? 1
+      : screen === 'email' || screen === 'verify' ? 2 : 3;
+  const basketLabel = `Basket (${basket.length})${basket.length ? ` · ${basketTotal(basket)}` : ''}`;
 
   return (
     <div className="shop-shell">
       <header className="shop-header">
         <strong>{shopName}</strong>
         {screen === 'basket' ? (
-          <span role="status">Basket ({basket.length})</span>
+          <span role="status">{basketLabel}</span>
         ) : screen !== 'success' && (
           <button
             type="button"
@@ -268,10 +273,17 @@ export function AccountCreationJourney({ busy, setBusy, onLeave, onComplete, con
             }}
           >
             <span aria-hidden="true">🛒</span>
-            <span role="status">Basket ({basket.length})</span>
+            <span role="status">{basketLabel}</span>
           </button>
         )}
       </header>
+      <ol className="shop-stages" aria-label="Shop progress">
+        {checkoutStages.map((label, index) => (
+          <li key={label} aria-current={index === stage ? 'step' : undefined}>
+            {label}<span className="shop-stage-number"> · {index + 1} of {checkoutStages.length}</span>
+          </li>
+        ))}
+      </ol>
       <section id="shop-basket-preview" className="shop-basket-preview" hidden={!previewOpen}
         aria-labelledby="shop-basket-preview-title">
         {previewOpen && (

@@ -15,6 +15,16 @@ function formatPrice(pence: number) {
   return pounds.format(pence / 100);
 }
 
+function basketLines(basket: string[]) {
+  return products
+    .map((product) => ({ ...product, quantity: basket.filter((id) => id === product.id).length }))
+    .filter((product) => product.quantity > 0);
+}
+
+export function basketTotal(basket: string[]) {
+  return formatPrice(basketLines(basket).reduce((sum, product) => sum + product.price * product.quantity, 0));
+}
+
 export function ProductList({ basket, add }: BasketProps) {
   return (
     <ul className="shop-products">
@@ -38,10 +48,7 @@ export function ProductList({ basket, add }: BasketProps) {
 }
 
 export function BasketSummary({ basket, remove }: { basket: string[]; remove?: (id: string) => void }) {
-  const lines = products
-    .map((product) => ({ ...product, quantity: basket.filter((id) => id === product.id).length }))
-    .filter((product) => product.quantity > 0);
-  const total = lines.reduce((sum, product) => sum + product.price * product.quantity, 0);
+  const lines = basketLines(basket);
 
   return (
     <>
@@ -56,7 +63,7 @@ export function BasketSummary({ basket, remove }: { basket: string[]; remove?: (
           </li>
         ))}
       </ul>
-      <p><strong>Total · {formatPrice(total)}</strong></p>
+      <p><strong>Total · {basketTotal(basket)}</strong></p>
     </>
   );
 }
