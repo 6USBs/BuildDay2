@@ -161,9 +161,8 @@ def change_delivery(session_id, session, body):
     if body.get("delivery") != channel:
         raise ApiError(400, "Choose a practice delivery method.")
 
-    provider = brevo_email if channel == "email" else twilio_verify
-    allowed = provider.pilot_destinations()
-    if not allowed:
+    allowed_sms = twilio_verify.pilot_destinations() if channel == "sms" else None
+    if not (brevo_email.enabled() if channel == "email" else allowed_sms):
         raise ApiError(403, "Live delivery is unavailable. Choose the simulated option.")
     destination = body.get("destination")
     if not isinstance(destination, str) or len(destination) > 254:
@@ -172,7 +171,7 @@ def change_delivery(session_id, session, body):
     pattern = r"[^@\s]+@[^@\s]+\.[^@\s]+" if channel == "email" else r"\+[1-9][0-9]{6,14}"
     if not re.fullmatch(pattern, destination):
         raise ApiError(400, "Enter a valid email address or a phone number with its country code.")
-    if destination not in allowed:
+    if allowed_sms is not None and destination not in allowed_sms:
         raise ApiError(403, "This destination isn’t enabled for the pilot. Choose the simulated option.")
 
     now = time.monotonic()
@@ -233,7 +232,7 @@ def dispatch(method, path, session_id, body):
     expire_sessions()
     if method == "GET" and path == "/api/delivery-options":
         return 200, {
-            "email": bool(brevo_email.pilot_destinations()),
+            "email": brevo_email.enabled(),
             "sms": bool(twilio_verify.pilot_destinations()),
         }
     if method == "POST" and path == "/api/sessions":

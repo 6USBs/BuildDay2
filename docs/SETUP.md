@@ -53,20 +53,20 @@ Email stays in the simulated inbox by default. The fictional name and simulated 
 The simulator works without provider credentials. Live verification is limited to **Account creation and Strong passwords** email and **Using a sign-in code** SMS. Phishing examples, password-reset emails, unexpected codes, and call scenarios stay in the simulator.
 
 1. For email, use the Brevo transactional email setup shown in `backend/exp.py`. The default sender is `mail@tend-to.dev`. Confirm that the sender is approved in Brevo. Flask generates and checks the email code. For SMS, use a dedicated Twilio Verify service with six-digit codes and a ten-minute validity window.
-2. Set the following in the backend service environment on Vultr. Keep secrets and pilot recipient lists outside Git and the frontend build. Restart the backend after changing its environment.
+2. Set the following in the backend service environment on Vultr. Keep secrets and the SMS recipient list outside Git and the frontend build. Restart the backend after changing its environment.
 
    | Setting | Value |
    | --- | --- |
    | `BREVO_API_KEY` | Brevo transactional email API key |
    | `BREVO_SENDER_EMAIL` | Optional approved sender override |
    | `TWILIO_API_KEY_SID`, `TWILIO_API_KEY_SECRET`, and `TWILIO_VERIFY_SERVICE_SID` | Server-side credentials and service SID for SMS |
-   | `SAFE_STEPS_LIVE_EMAIL` and `SAFE_STEPS_LIVE_SMS` | Set each approved channel to `1` |
-   | `SAFE_STEPS_TEST_EMAIL_RECIPIENTS` | Comma-separated approved email addresses |
+   | `SAFE_STEPS_LIVE_EMAIL` | Optional. Email is available when a Brevo key is set. Set this to `0` to disable it |
+   | `SAFE_STEPS_LIVE_SMS` | Set to `1` to enable live SMS for approved numbers |
    | `SAFE_STEPS_TEST_SMS_RECIPIENTS` | Comma-separated approved numbers in international format, including `+` and country code |
 
 3. Run a single Flask/Gunicorn worker for this pilot. Sessions and send limits are process-local. Additional workers or replicas require a shared store before enabling live delivery. Check that the service can reach the providers over HTTPS and that the published frontend can access the backend API.
-4. From the published app, try each enabled channel with an approved recipient. Check a wrong code, successful verification, resend and **Switch to simulation**. A successful Brevo resend replaces the old email code. Twilio may reuse the SMS code while it is valid. The pilot applies a 30-second cooldown, up to three sends per recipient and 30 sends across the pilot within the ten-minute window, and five guesses per session.
-5. Review provider retention and access before participant testing. Flask keeps a temporary keyed code digest for email or a provider challenge ID for SMS, plus counters and a keyed destination fingerprint. Clear either channel flag to turn off new live sends.
+4. From the published app, test email with an inbox you can access and SMS with an approved number. Email recipients enter their address at sign-up. Check a wrong code, successful verification, resend and **Switch to simulation**. A successful Brevo resend replaces the old email code. Twilio may reuse the SMS code while it is valid. The pilot applies a 30-second cooldown, up to three sends per recipient and 30 sends across the pilot within the ten-minute window, and five guesses per session.
+5. Review provider retention and access before participant testing. Flask keeps a temporary keyed code digest for email or a provider challenge ID for SMS, plus counters and a keyed destination fingerprint. Set a channel flag to `0` to turn off new live sends.
 
 
 ## Walk through a bank email
