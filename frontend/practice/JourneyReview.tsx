@@ -1,3 +1,4 @@
+import { ConfidenceCheck } from './ConfidenceCheck';
 import { PracticeButton, Step } from './Step';
 
 type Props = {
@@ -5,21 +6,31 @@ type Props = {
   step: number;
   feedback: string;
   takeaways: string[];
+  reflection?: { practice: string; question: string; prompt: string };
   onLeave: () => void;
   onRestart: () => void;
 };
 
-export function JourneyReview({ title, step, feedback, takeaways, onLeave, onRestart }: Props) {
+export function JourneyReview({ title, step, feedback, takeaways, reflection, onLeave, onRestart }: Props) {
   return (
-    <Step journey={title} number={step} title="What to remember">
+    <Step journey={title} number={step} title={reflection ? 'Well done!' : 'What to remember'}>
       <div className="feedback">
         <p>{feedback}</p>
       </div>
+      {reflection && <h2>What to remember</h2>}
       <ul>
         {takeaways.map((tip) => (
           <li key={tip}>{tip}</li>
         ))}
       </ul>
+      {reflection && (
+        <>
+          <h2>Something to practise again</h2>
+          <p>{reflection.practice}</p>
+          <ConfidenceCheck question={reflection.question} />
+          <p>{reflection.prompt}</p>
+        </>
+      )}
       <div className="actions">
         <button type="button" onClick={onLeave}>
           Choose another journey

@@ -15,7 +15,7 @@ const exampleContact = exampleContacts.find(({ name }) => name === bank);
 const messages = {
   routine: {
     subject: 'A reminder about your monthly statement',
-    body: 'Your monthly statement is ready. You can see it under Statements in your usual bank app.',
+    body: 'Your monthly statement is ready. Use the statement link or open Statements in your usual bank app.',
     time: 'Yesterday',
   },
   urgent: {
@@ -30,6 +30,7 @@ type Screen = 'inbox' | Message | 'app' | 'contact' | 'login' | 'consequences';
 
 export function BankEmailJourney({ finish, contacts }: JourneyProps) {
   const [screen, setScreen] = useState<Screen>('inbox');
+  const [activeMessage, setActiveMessage] = useState<Message>('urgent');
   const [guided, setGuided] = useState(true);
   const [opened, setOpened] = useState<Message[]>([]);
   const [followedLink, setFollowedLink] = useState(false);
@@ -39,6 +40,9 @@ export function BankEmailJourney({ finish, contacts }: JourneyProps) {
   const trustedNumber = saved?.phone || exampleContact?.phone;
 
   function openMessage(message: Message) {
+    setActiveMessage(message);
+    setFollowedLink(false);
+    setSubmitted(false);
     setOpened((previous) => previous.includes(message) ? previous : [...previous, message]);
     setScreen(message);
   }
@@ -51,6 +55,9 @@ export function BankEmailJourney({ finish, contacts }: JourneyProps) {
   }
 
   function trustedFeedback() {
+    if (activeMessage === 'routine') {
+      return 'You confirmed the statement was ready by checking through a trusted route. You can use that same habit for unexpected messages.';
+    }
     if (submitted) return 'After sharing the example details, you contacted the bank through a trusted route. Do this promptly if you ever share real details.';
     if (followedLink) return 'You backed out of the lookalike page and checked through a trusted route. The email tried to rush you into sharing your password.';
     return 'You checked independently. The bank confirmed there was no account restriction, and you kept your password private.';
@@ -108,33 +115,27 @@ export function BankEmailJourney({ finish, contacts }: JourneyProps) {
             <p>{message.body}</p>
           </div>
         </div>
-        {urgent ? (
-          <>
-            {guided ? (
-              <p className="sample">Check the full sender address, how soon the email says you must act, and what it wants you to do.</p>
-            ) : (
-              <details className="sample">
-                <summary>Show a hint</summary>
-                <p>Check the full sender address, the deadline, and what the email asks for.</p>
-              </details>
-            )}
-            {trustedAddress && (
-              <CompareContact name={bank} source={saved?.email ? 'Saved contact' : 'Example contact'}
-                incoming={incoming} saved={trustedAddress} channel="email" />
-            )}
-            <p>How would you check this claim?</p>
-            <div className="actions">
-              <button type="button" onClick={() => setScreen('app')}>Open my usual bank app</button>
-              <PracticeButton onClick={() => setScreen('contact')}>Use a trusted contact</PracticeButton>
-              <PracticeButton onClick={() => {
-                setFollowedLink(true);
-                setScreen('login');
-              }}>Follow the email link</PracticeButton>
-            </div>
-          </>
+        {guided ? (
+          <p className="sample">Check the full sender address, whether the email is rushing you, and what it wants you to do.</p>
         ) : (
-          <p>To see your statement, open the app the way you normally do.</p>
+          <details className="sample">
+            <summary>Show a hint</summary>
+            <p>Check the full sender address, whether there is a deadline, and what the email asks for.</p>
+          </details>
         )}
+        {trustedAddress && (
+          <CompareContact name={bank} source={saved?.email ? 'Saved contact' : 'Example contact'}
+            incoming={sender} saved={trustedAddress} channel="email" />
+        )}
+        <p>What would you do next?</p>
+        <div className="actions">
+          <button type="button" onClick={() => setScreen('app')}>Open my usual bank app</button>
+          <button type="button" onClick={() => setScreen('contact')}>Use a trusted contact</button>
+          <button type="button" onClick={() => {
+            setFollowedLink(true);
+            setScreen('login');
+          }}>Follow the email link</button>
+        </div>
         <div className="actions"><PracticeButton onClick={() => setScreen('inbox')}>Back to inbox</PracticeButton></div>
       </Step>
     );
@@ -142,6 +143,7 @@ export function BankEmailJourney({ finish, contacts }: JourneyProps) {
 
   if (screen === 'app' || screen === 'contact') {
     const contactRoute = screen === 'contact';
+    const routine = activeMessage === 'routine';
 
     return (
       <Step journey={details.title} number={3} title={contactRoute ? 'Check with your bank' : 'Your usual bank app'}>
@@ -149,10 +151,11 @@ export function BankEmailJourney({ finish, contacts }: JourneyProps) {
           <p className="sample">{saved?.phone ? 'Saved' : 'Example'} practice number for {bank} · <strong>{trustedNumber}</strong></p>
         )}
         <div className="sample">
-          <h2>{contactRoute ? 'Simulated response from your bank' : 'Account alerts'}</h2>
-          <p>Your monthly statement is ready. There is no alert about your account being locked.</p>
+          <h2>{contactRoute ? 'Simulated response from your bank' : routine ? 'Statements' : 'Account alerts'}</h2>
+          <p>{routine ? 'Your monthly statement is ready, as the reminder said.'
+            : 'There is no alert about your account being locked.'}</p>
         </div>
-        <p>You checked the claim through a route you already know. On your own device, which route would you use?</p>
+        <p>You checked through a route you already know. On your own device, which route would you use?</p>
         <div className="actions">
           <button type="button" onClick={() => finish(4, trustedFeedback())}>Review what you learned</button>
           <PracticeButton onClick={returnToInbox}>Try again from the inbox</PracticeButton>
@@ -173,6 +176,22 @@ export function BankEmailJourney({ finish, contacts }: JourneyProps) {
     );
   }
 
+  if (activeMessage === 'routine') {
+    return (
+      <Step journey={details.title} number={3} title="Your monthly statement">
+        <div className="sample"><p><strong>Address shown</strong> · alder.example.invalid</p></div>
+        <p>This practice link leads to the bank’s statement page. You can also find the same statement by opening your usual app directly.</p>
+        <div className="actions">
+          <button type="button" onClick={() => setScreen('app')}>Open my usual bank app</button>
+          <button type="button" onClick={() => finish(4, 'This link led to the expected statement. Opening your usual app directly is a habit you can use when you’re unsure about a message.')}>
+            Review what you learned
+          </button>
+          <button type="button" onClick={returnToInbox}>Try the other message</button>
+        </div>
+      </Step>
+    );
+  }
+
   return (
     <Step journey={details.title} number={3} title={`${bank} practice sign-in`}>
       <div className="sample"><p><strong>Address shown</strong> · account-check.example.invalid</p></div>
@@ -182,10 +201,10 @@ export function BankEmailJourney({ finish, contacts }: JourneyProps) {
       <input id="example-password" readOnly value="demo-only" />
       <div className="actions">
         <button type="button" onClick={() => setScreen('app')}>Leave and check separately</button>
-        <PracticeButton onClick={() => {
+        <button type="button" onClick={() => {
           setSubmitted(true);
           setScreen('consequences');
-        }}>Submit example details</PracticeButton>
+        }}>Submit example details</button>
       </div>
     </Step>
   );

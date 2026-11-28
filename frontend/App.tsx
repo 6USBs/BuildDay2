@@ -59,6 +59,7 @@ export function App() {
               <JourneyReview
                 title={current.title}
                 takeaways={current.takeaways}
+                reflection={journey === 'bank' || journey === 'quiz' ? journeys[journey].reflection : undefined}
                 {...review}
                 onLeave={leave}
                 onRestart={() => setReview(null)}
