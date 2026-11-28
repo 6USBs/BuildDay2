@@ -60,7 +60,7 @@ export function BankEmailJourney({ finish, contacts }: JourneyProps) {
     return (
       <Step journey={details.title} number={1} title="Your practice inbox">
         <ScenarioCard kind="email" image={sceneImage}>
-          <p>These messages are fictional. Review the inbox and decide what you would do.</p>
+          <p>Review the inbox and decide what you would do.</p>
         </ScenarioCard>
         <div className="actions" role="group" aria-label="How would you like to practise?">
           <button type="button" className={guided ? undefined : 'secondary'}
@@ -176,7 +176,6 @@ export function BankEmailJourney({ finish, contacts }: JourneyProps) {
   return (
     <Step journey={details.title} number={3} title={`${bank} practice sign-in`}>
       <div className="sample"><p><strong>Address shown</strong> · account-check.example.invalid</p></div>
-      <p>This is a pretend sign-in page. The fields use fictional details.</p>
       <label htmlFor="example-user">Practice username</label>
       <input id="example-user" readOnly value="practice-learner" />
       <label htmlFor="example-password">Practice password</label>

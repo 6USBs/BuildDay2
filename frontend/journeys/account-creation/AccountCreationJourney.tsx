@@ -123,7 +123,7 @@ export function AccountCreationJourney({ busy, setBusy, onLeave, onComplete, con
       case 'password':
         return (
           <Step journey={journey} number={4} title="Create a practice password" busy={busy} error={session.error}>
-            <p>Make up a password for this exercise. Keep your real passwords private.</p>
+            <p>Make up a practice password.</p>
             {guided ? (
               <div className="sample shop-password-tips">
                 <h2><span aria-hidden="true">💡</span> Choosing a password</h2>
@@ -253,7 +253,6 @@ export function AccountCreationJourney({ busy, setBusy, onLeave, onComplete, con
 
   return (
     <div className="shop-shell">
-      <p className="shop-notice"><strong>You are practising.</strong> No real purchases will be made.</p>
       <header className="shop-header">
         <strong>{shopName}</strong>
         {screen === 'basket' ? (

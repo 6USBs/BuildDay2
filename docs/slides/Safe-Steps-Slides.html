@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safe Steps · Build Day 2</title>
+<style>
+  @page { size: 13.333333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #dbe5f0; font: 24px/1.3 Arial, sans-serif; color: #17283e; }
+  .slide { width: 1280px; height: 720px; margin: 20px auto; padding: 57px 68px 56px; position: relative; background: #faf7ef; break-after: page; }
+  .slide:last-child { break-after: auto; }
+  .dark { background: #142d4d; color: #fff; }
+  .label { margin: 0 0 18px; font-size: 17px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: #814019; }
+  .dark .label { color: #ffd18d; }
+  h1, h2, h3, p, figure { margin: 0; }
+  h1 { font-size: 92px; letter-spacing: -.055em; line-height: 1; }
+  h2 { font-size: 59px; line-height: 1.05; letter-spacing: -.045em; }
+  h3 { font-size: 28px; line-height: 1.14; }
+  .lead { font-size: 36px; line-height: 1.2; max-width: 850px; margin-top: 23px; }
+  .note { font-size: 22px; max-width: 880px; margin-top: 20px; color: #3e516c; }
+  .dark .note { color: #d8e6f5; }
+  .layout { display: grid; grid-template-columns: 1.25fr .75fr; gap: 38px; align-items: center; margin-top: 43px; }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .tiles figure { display: grid; place-items: center; border-radius: 16px; aspect-ratio: 4 / 3; background: #e5eef9; }
+  .tiles figure:nth-child(2) { background: #faebbd; }
+  .tiles figure:nth-child(3) { background: #eee5f6; }
+  .tiles figure:nth-child(4) { background: #e1efe7; }
+  .tiles img { width: 88%; height: auto; }
+  .cards { display: grid; gap: 18px; margin-top: 30px; }
+  .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card { background: white; border: 1px solid #a9b8c9; border-radius: 16px; padding: 22px; }
+  .card p { margin-top: 10px; }
+  .number { color: #174b80; font-size: 19px; font-weight: 700; margin-bottom: 16px; }
+  .metric { color: #174b80; font-size: 68px; font-weight: 800; line-height: 1; margin: 3px 0 15px; }
+  .highlight { background: #e5eef9; border-left: 6px solid #a14a1b; padding: 17px 21px; margin-top: 25px; }
+  .sources { font-size: 16px; margin-top: 16px; color: #3e516c; }
+  a { color: #174b80; }
+  .closing { padding-top: 128px; }
+  .closing h2 { font-size: 76px; max-width: 1040px; }
+  .foot { position: absolute; bottom: 23px; left: 68px; right: 68px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; font-size: 16px; color: #405571; }
+  .dark .foot { color: #d8e6f5; }
+  .foot > span:last-child { text-align: right; }
+  .slide-nav { display: flex; gap: 8px; }
+  .slide-nav a, .slide-nav span {
+    display: grid;
+    place-items: center;
+    min-width: 86px;
+    min-height: 36px;
+    padding: 4px 10px;
+    border: 1px solid currentColor;
+    border-radius: 7px;
+    color: #153e73;
+    background: white;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .slide-nav a:hover { background: #e5eef9; }
+  .slide-nav a:focus-visible { outline: 3px solid #b85a24; outline-offset: 3px; }
+  .slide-nav span[aria-disabled="true"] { color: #515e70; background: #e3e9f0; }
+  .slide { scroll-margin-top: 20px; }
+  @media print { body { background: white; } .slide { margin: 0; } }
+</style>
+</head>
+<body>
+<section class="slide dark" id="slide-1">
+  <p class="label">Build Day 2 · Know the problem · 15%</p>
+  <div class="layout">
+    <div>
+      <h1>Safe Steps</h1>
+      <p class="lead">Practise online safety before it matters.</p>
+      <p class="note">For older adults who want to handle unfamiliar sign-ins and messages without needing someone beside them.</p>
+    </div>
+    <div class="tiles" aria-hidden="true">
+      <figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTA4Ij4KICA8cGF0aCBkPSJNMzMgMTloODdhMTEgMTEgMCAwIDEgMTEgMTF2MzdhMTEgMTEgMCAwIDEtMTEgMTFINjVMNDMgOTNWNzhIMzNhMTEgMTEgMCAwIDEtMTEtMTFWMzBhMTEgMTEgMCAwIDEgMTEtMTF6IiBmaWxsPSIjOGNhYWM4Ii8+CiAgPHBhdGggZD0iTTM5IDI3aDc3YTcgNyAwIDAgMSA3IDd2MjlhNyA3IDAgMCAxLTcgN0g1N0w0OCA3OHYtOGgtOWE3IDcgMCAwIDEtNy03VjM0YTcgNyAwIDAgMSA3LTd6IiBmaWxsPSIjZjNmN2ZmIi8+CiAgPHJlY3QgeD0iNDgiIHk9IjQwIiB3aWR0aD0iNTkiIGhlaWdodD0iMTkiIHJ4PSI2IiBmaWxsPSIjYzVkN2ViIi8+CiAgPHBhdGggZD0iTTU5IDUwaDRtOCAwaDRtOCAwaDRtOCAwaDQiIHN0cm9rZT0iIzE1M2U3MyIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIxMzEiIGN5PSIyMiIgcj0iMTIiIGZpbGw9IiMxNTNlNzMiLz48cGF0aCBkPSJNMTMxIDE3djZtMCA0aC4wMSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K" alt=""></figure>
+      <figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTA4Ij4KICA8cGF0aCBkPSJNMzAgMzVjLTggMTAtOCAyOCAwIDM4bTEwMC0zOGM4IDEwIDggMjggMCAzOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTY3MDJlIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0yMCAyN2MtMTIgMTUtMTIgMzkgMCA1NG0xMjAtNTRjMTIgMTUgMTIgMzkgMCA1NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjY2VhYzYxIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxyZWN0IHg9IjU0IiB5PSIxMSIgd2lkdGg9IjUyIiBoZWlnaHQ9Ijg2IiByeD0iMTIiIGZpbGw9IiM1NzQwMTkiLz4KICA8cmVjdCB4PSI1OSIgeT0iMTciIHdpZHRoPSI0MiIgaGVpZ2h0PSI3NCIgcng9IjgiIGZpbGw9IiNmZmY1ZGQiLz4KICA8cGF0aCBkPSJNNzQgMjRoMTJNNzYgODRoOCIgc3Ryb2tlPSIjOTY3MDJlIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjgwIiBjeT0iNTQiIHI9IjE2IiBmaWxsPSIjZWFkMmEwIi8+CiAgPHBhdGggZD0iTTczIDQ1Yy00IDItNCA4IDAgMTMgNCA1IDEwIDggMTQgNGwyLTItNi00LTIgMmMtMy0xLTUtNC02LTdsMi0xLTItNnoiIGZpbGw9IiM1NzQwMTkiLz4KPC9zdmc+Cg==" alt=""></figure>
+      <figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTA4Ij4KICA8cmVjdCB4PSI0NSIgeT0iMTciIHdpZHRoPSI3MSIgaGVpZ2h0PSI4MCIgcng9IjgiIGZpbGw9IiM4NzY2YTEiLz4KICA8cmVjdCB4PSI1MSIgeT0iMjQiIHdpZHRoPSI1OSIgaGVpZ2h0PSI2NiIgcng9IjQiIGZpbGw9IiNmYmY2ZmYiLz4KICA8cGF0aCBkPSJNNjkgMThhNyA3IDAgMCAxIDE0IDBoOXYxNEg2MVYxOHoiIGZpbGw9IiNjNWE5ZGEiLz4KICA8cGF0aCBkPSJtNjIgNDggNCA0IDctOG0tMTEgMjAgNCA0IDctOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNWU0MTc5IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik04MCA0OGgxOU04MCA2NGgxOU04MCA4MGgxOSIgc3Ryb2tlPSIjYWM5M2MzIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxyZWN0IHg9IjYyIiB5PSI3NiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgcng9IjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzVlNDE3OSIgc3Ryb2tlLXdpZHRoPSIyIi8+Cjwvc3ZnPgo=" alt=""></figure>
+      <figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTA4Ij4KICA8cGF0aCBkPSJNNzYgNTNWMzdhMjAgMjAgMCAwIDEgMzktNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjc2NDU0IiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxyZWN0IHg9IjY1IiB5PSI1MCIgd2lkdGg9IjU4IiBoZWlnaHQ9IjQwIiByeD0iOCIgZmlsbD0iIzYzYTA4YSIvPgogIDxjaXJjbGUgY3g9Ijk1IiBjeT0iNjciIHI9IjQiIGZpbGw9IiMxMjNlMzMiLz4KICA8cGF0aCBkPSJNOTUgNzB2NiIgc3Ryb2tlPSIjMTIzZTMzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjQwIiBjeT0iNDAiIHI9IjEyIiBmaWxsPSJub25lIiBzdHJva2U9IiM0ZTc5NjgiIHN0cm9rZS13aWR0aD0iNiIvPgogIDxwYXRoIGQ9Im00NiA0OSAxNyAyNm0tOC0xMS03IDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzRlNzk2OCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+Cg==" alt=""></figure>
+    </div>
+  </div>
+  <div class="foot">
+    <span>Safe Steps</span>
+    <nav class="slide-nav" aria-label="Slide navigation">
+      <span aria-disabled="true">Previous</span>
+      <a href="#slide-1" aria-label="Home, title slide">Home</a>
+      <a href="#slide-2">Next</a>
+    </nav>
+    <span>00:00–00:40 · 01</span>
+  </div>
+</section>
+
+<section class="slide" id="slide-2">
+  <p class="label">25% · Make it work</p>
+  <h2>Live demo · Two codes, two decisions</h2>
+  <div class="cards three">
+    <div class="card"><div class="number">01</div><h3>Sign in</h3><p>Use the sample account and enter the simulated text code.</p></div>
+    <div class="card"><div class="number">02</div><h3>A second code arrives</h3><p>Ask who started that sign-in. Show the hint after a wrong choice.</p></div>
+    <div class="card"><div class="number">03</div><h3>Keep it private</h3><p>Choose what to do when someone claiming to be support asks for the code.</p></div>
+  </div>
+  <p class="highlight">Flask checks the codes. All messages and accounts are fictional.</p>
+  <div class="foot">
+    <span>Switch to the app · Open Sign-in code</span>
+    <nav class="slide-nav" aria-label="Slide navigation">
+      <a href="#slide-1">Previous</a>
+      <a href="#slide-1" aria-label="Home, title slide">Home</a>
+      <a href="#slide-3">Next</a>
+    </nav>
+    <span>00:40–02:25 · 02</span>
+  </div>
+</section>
+
+<section class="slide" id="slide-3">
+  <p class="label">20% · Beat what exists</p>
+  <h2>Practise the safe next action</h2>
+  <div class="cards two">
+    <div class="card"><h3>What learners can use today</h3><p>Learn My Way teaches digital skills. Scam Practice offers fictional scenarios and feedback.</p></div>
+    <div class="card"><h3>What Safe Steps rehearses</h3><p>Hang up, find the number you already know, and use it to check who called.</p></div>
+  </div>
+  <p class="highlight">Give learners a fresh example afterwards and see whether they can choose a trusted route on their own.</p>
+  <p class="sources"><a href="https://www.goodthingsfoundation.org/our-services/learn-my-way">Learn My Way</a> · <a href="https://endscamsproject.com/faq">Scam Practice</a></p>
+  <div class="foot">
+    <span>Safe Steps</span>
+    <nav class="slide-nav" aria-label="Slide navigation">
+      <a href="#slide-2">Previous</a>
+      <a href="#slide-1" aria-label="Home, title slide">Home</a>
+      <a href="#slide-4">Next</a>
+    </nav>
+    <span>02:25–03:05 · 03</span>
+  </div>
+</section>
+
+<section class="slide" id="slide-4">
+  <p class="label">15% · Get your first users</p>
+  <h2>Start in County Durham</h2>
+  <div class="cards two">
+    <div class="card"><div class="metric">5 × 20</div><h3>Five hosts, 20 learners each</h3><p>Invite libraries and community groups already running digital support sessions.</p></div>
+    <div class="card"><h3>From local pilot to wider use</h3><p>Share a facilitator kit through digital inclusion networks. At scale, 5,000 hosts reaching 200 learners each would reach one million.</p><p>Track completions, prompts needed and confidence separately.</p></div>
+  </div>
+  <p class="sources">Prospective channels · <a href="https://digitaldurham.org/digital-support/digital-directory/">Digital Durham</a> · <a href="https://www.goodthingsfoundation.org/our-services/national-digital-inclusion-network">National Digital Inclusion Network</a></p>
+  <div class="foot">
+    <span>Targets for the pilot</span>
+    <nav class="slide-nav" aria-label="Slide navigation">
+      <a href="#slide-3">Previous</a>
+      <a href="#slide-1" aria-label="Home, title slide">Home</a>
+      <a href="#slide-5">Next</a>
+    </nav>
+    <span>03:05–03:55 · 04</span>
+  </div>
+</section>
+
+<section class="slide" id="slide-5">
+  <p class="label">15% · Realistic revenue</p>
+  <h2>Free for learners</h2>
+  <div class="cards two">
+    <div class="card"><h3>Who pays?</h3><p>A council programme or community sponsor funds onboarding, workshop materials and support.</p></div>
+    <div class="card"><div class="metric">£1,500</div><h3>Five-site pilot price to test</h3><p>At 100 learners, that’s £15 per learner. Test willingness to pay and track delivery costs.</p></div>
+  </div>
+  <div class="foot">
+    <span>Proposed pricing</span>
+    <nav class="slide-nav" aria-label="Slide navigation">
+      <a href="#slide-4">Previous</a>
+      <a href="#slide-1" aria-label="Home, title slide">Home</a>
+      <a href="#slide-6">Next</a>
+    </nav>
+    <span>03:55–04:35 · 05</span>
+  </div>
+</section>
+
+<section class="slide dark closing" id="slide-6">
+  <p class="label">Pitch it · 10%</p>
+  <h2>Help us run the first pilot.</h2>
+  <p class="lead">We’re looking for five local hosts and one programme lead.</p>
+  <p class="note">First test: Can older learners handle a fresh example without a prompt?</p>
+  <div class="foot">
+    <span>Safe Steps · Followed by three minutes of questions</span>
+    <nav class="slide-nav" aria-label="Slide navigation">
+      <a href="#slide-5">Previous</a>
+      <a href="#slide-1" aria-label="Home, title slide">Home</a>
+      <span aria-disabled="true">Next</span>
+    </nav>
+    <span>04:35–05:00 · 06</span>
+  </div>
+</section>
+</body>
+</html>

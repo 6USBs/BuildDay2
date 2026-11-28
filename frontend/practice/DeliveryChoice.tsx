@@ -83,14 +83,15 @@ export function DeliveryChoice({
             </p>
           </>
         ) : (
-          <div className="sample"><p><strong>Interactive design preview.</strong> Live delivery is unavailable.
-            Select the simulated option to continue.</p></div>
+          <div className="sample"><p>Live delivery is unavailable. Select the simulated option to receive a code.</p></div>
         )}
         {(!live || enabled) && (
-          <button disabled={busy}>
-            {isRegistration ? 'Continue to password' : live ? 'Send my training code'
-              : email ? 'Send a practice email code' : 'Open the practice text message'}
-          </button>
+          <div className="actions">
+            <button disabled={busy}>
+              {isRegistration ? 'Continue to password' : live ? 'Send my training code'
+                : email ? 'Send a practice email code' : 'Open the practice text message'}
+            </button>
+          </div>
         )}
       </form>
     </Step>
