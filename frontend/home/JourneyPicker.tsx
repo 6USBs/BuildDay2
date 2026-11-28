@@ -24,25 +24,23 @@ export function JourneyPicker({ hidden, completed, onStart }: Props) {
       <div className="welcome-hero">
         <div>
           <h1 id="welcome">Practise online tasks with confidence.</h1>
-          <p>
-            Secure Step lets you try signing in, shopping online, and checking unexpected calls or
-            emails. Work at your own pace and try again whenever you like.
-          </p>
+          <p>Try signing in, shopping online, and checking unexpected calls or emails.</p>
+          <p className="welcome-reassurance">These are practice activities. Go at your own pace.</p>
         </div>
         <div className="welcome-art" aria-hidden="true">
           <img className="welcome-art-call" src={callImage} alt="" width="160" height="108" />
           <img className="welcome-art-email" src={emailImage} alt="" width="160" height="108" />
         </div>
       </div>
-      <div className="journey-tools">
-        <button
-          type="button"
-          className="secondary journey-tool-button"
-          onClick={() => help.current?.showModal()}
-        >
+      <aside className="journey-tools" aria-labelledby="practice-support">
+        <div>
+          <h2 id="practice-support">Practising with someone?</h2>
+          <p>Find tips and a short confidence check to try together.</p>
+        </div>
+        <button type="button" className="secondary" onClick={() => help.current?.showModal()}>
           Practice tips
         </button>
-      </div>
+      </aside>
       {categories.map(({ id: group, label, journeys: ids }) => (
         <section className="journey-group" key={group} aria-labelledby={group}>
           <h2 id={group}>{label}</h2>
@@ -54,7 +52,9 @@ export function JourneyPicker({ hidden, completed, onStart }: Props) {
                   id={`journey-option-${id}`}
                   className="journey-option"
                   aria-label={cardTitles[id]}
-                  aria-describedby={`journey-description-${id}`}
+                  aria-describedby={completed.has(id)
+                    ? `journey-description-${id} journey-completed-${id}`
+                    : `journey-description-${id}`}
                   onClick={(event) => onStart(id, event.currentTarget)}
                 >
                   <JourneyIcon journey={id} />
@@ -63,7 +63,13 @@ export function JourneyPicker({ hidden, completed, onStart }: Props) {
                     <span className="journey-description" id={`journey-description-${id}`}>
                       {journeys[id].description}
                     </span>
+                    {completed.has(id) && (
+                      <span className="journey-completed" id={`journey-completed-${id}`}>
+                        <span aria-hidden="true">✓</span> Completed this visit
+                      </span>
+                    )}
                   </span>
+                  <span className="journey-arrow" aria-hidden="true">→</span>
                 </button>
               </li>
             ))}

@@ -63,3 +63,9 @@ button:disabled { cursor: wait; opacity: .7; }
   .bar { flex-wrap: nowrap; }
   .bar .trusted-trigger { padding-inline: .5rem; font-size: .9rem; line-height: 1.2; }
 }
+
+.review-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .75rem;
+}

@@ -26,6 +26,8 @@
   margin-bottom: 0;
 }
 
+.welcome-hero .welcome-reassurance { margin-top: .65rem; font-size: .93rem; }
+
 .welcome-art {
   position: relative;
   width: min(100%, 18rem);
@@ -59,10 +61,19 @@
 
 .journey-tools {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: .55rem;
-  margin-bottom: 1.2rem;
+  gap: .65rem 1rem;
+  margin-bottom: 1.5rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  background: #fff;
 }
+
+.journey-tools h2 { margin-bottom: .3rem; font-size: 1.15rem; }
+.journey-tools p { margin: 0; color: var(--muted); }
 
 .journey-group + .journey-group {
   margin-top: 1.4rem;
@@ -88,13 +99,14 @@
 }
 
 .journey-option {
+  position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: start;
   width: 100%;
   min-height: 7rem;
   gap: .75rem;
-  padding: .9rem;
+  padding: .9rem 2.55rem .9rem .9rem;
   border-color: var(--line);
   border-radius: .8rem;
   background: white;
@@ -130,6 +142,33 @@
   font-weight: 400;
 }
 
+.journey-arrow {
+  position: absolute;
+  top: .8rem;
+  right: .8rem;
+  display: grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  background: var(--sample);
+  color: var(--accent);
+}
+
+.journey-completed {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem;
+  margin-top: .65rem;
+  padding: .2rem .45rem;
+  border: 1px solid #a6c3b1;
+  border-radius: .4rem;
+  background: #edf5ef;
+  color: #215239;
+  font-size: .83rem;
+}
+
 .journey-help {
   max-width: min(28rem, calc(100% - 2rem));
   padding: 1.15rem;
@@ -145,11 +184,12 @@
 
 @media (min-width: 61rem) {
   .journey-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .journey-option {
     flex-direction: column;
+    padding-right: .9rem;
   }
 }
 
@@ -160,8 +200,12 @@
   }
 
   .welcome-art {
-    display: none;
+    justify-self: start;
+    width: min(100%, 7.5rem);
+    margin-left: .35rem;
   }
+
+  .welcome-hero { gap: .85rem; }
 
   .journey-option {
     min-height: 5rem;

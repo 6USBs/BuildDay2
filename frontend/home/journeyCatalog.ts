@@ -1,17 +1,18 @@
 import type { Journey } from '../journeys';
 
 export const categories = [
-  { id: 'everyday', label: 'Everyday practice', journeys: ['phone', 'signup', 'mfa', 'bank'] },
-  { id: 'more', label: 'More to explore', journeys: ['recovery', 'quiz', 'shopping', 'permissions'] },
+  { id: 'accounts', label: 'Accounts and sign-in', journeys: ['signup', 'mfa', 'recovery'] },
+  { id: 'scams', label: 'Spotting scams', journeys: ['phone', 'bank', 'shopping'] },
+  { id: 'privacy', label: 'Privacy and sharing', journeys: ['quiz', 'permissions'] },
 ] as const satisfies readonly { id: string; label: string; journeys: readonly Journey[] }[];
 
 export const cardTitles: Record<Journey, string> = {
-  phone: 'Voice call',
-  signup: 'Sign up',
-  mfa: 'Sign-in code',
-  bank: 'Urgent email',
-  recovery: 'Reset password',
-  quiz: 'Quiz privacy',
-  shopping: 'Shopping scams',
-  permissions: 'App permissions',
+  phone: 'Checking a suspicious call',
+  signup: 'Account creation and Strong passwords',
+  mfa: 'Using a sign-in code',
+  bank: 'Checking an urgent email',
+  recovery: 'Resetting a forgotten password',
+  quiz: 'Deciding what to share online',
+  shopping: 'Spotting a shopping scam',
+  permissions: 'Managing app permissions',
 };

@@ -39,7 +39,7 @@ Open <http://127.0.0.1:3000>. Flask serves the built frontend and the API from t
 
 ## Demo account creation and password safety
 
-1. Select **Sign up** and leave **Guided** selected for the first run.
+1. Select **Account creation and Strong passwords** and leave **Guided** selected for the first run.
 2. At **Practice Shop**, add a product and select **Review basket**. Select **Create an account**, enter a fictional name such as Jamie Reed, then choose **Use a practice inbox** or **Use my own email address** if live delivery is enabled.
 3. Try a short example to see the password feedback, then select **Try three random words** and edit the result.
 4. Continue to email verification, confirm the email method you chose, and send the code. For simulated delivery, open **Verify your practice account** in the practice inbox. Try a wrong code to see the recovery prompt, then enter the code shown in the inbox. You can also request a new code.
@@ -50,7 +50,7 @@ Email stays in the simulated inbox by default. The practice name and email addre
 
 ## Opt-in Twilio verification pilot
 
-The simulator works without Twilio credentials. Live verification is limited to **Sign up** email and **Sign-in code** SMS. Phishing examples, password-reset emails, unexpected codes, and call scenarios stay in the simulator.
+The simulator works without Twilio credentials. Live verification is limited to **Account creation and Strong passwords** email and **Using a sign-in code** SMS. Phishing examples, password-reset emails, unexpected codes, and call scenarios stay in the simulator.
 
 1. Create a dedicated Twilio Verify service for Safe Steps with six-digit codes and the standard ten-minute validity window. Enable the required SMS destinations. For email, authenticate a SendGrid sender and connect a clearly labelled Safe Steps training template to the Verify service.
 2. Set the following in the backend service environment on Vultr, with secrets and pilot recipient lists kept outside Git and the frontend build. Restart the backend service after changing its environment.
@@ -71,7 +71,7 @@ The simulator works without Twilio credentials. Live verification is limited to 
 
 For a contact comparison, open **Trusted contacts** in the top bar and add a fictional example such as Sam or Alder Bank. The list stays in the current tab. The voice-call and urgent-email journeys show the incoming details alongside the practice contact. Answer the practice call from someone claiming to be Sam, hang up, then try choosing the recent-call number before selecting Sam’s saved number to show how the learner can recover.
 
-1. Under **Everyday practice**, choose **Urgent email**. Pick **Guided** or **Independent**.
+1. Under **Spotting scams**, choose **Checking an urgent email**. Pick **Guided** or **Independent**.
 2. Open the statement reminder and the urgent account warning. Expand the warning’s sender and compare it with the trusted contact.
 3. Choose **Open my usual bank app** or **Use a trusted contact** and check for a matching alert.
 4. Explore the email-link branch using the prefilled examples. Try backing out or submitting the examples and then checking with the bank.
@@ -79,4 +79,4 @@ For a contact comparison, open **Trusted contacts** in the top bar and add a fic
 
 For a pilot session, use **Practice tips → Try a before-and-after check** before and after the journey. Keep the tab open to preserve the learner’s answers during the visit.
 
-The other **Everyday practice** journeys cover a voice call, account creation and a second sign-in check. **More to explore** covers account recovery, quiz privacy, shopping scams and app permissions.
+The homepage groups journeys into **Accounts and sign-in**, **Spotting scams**, and **Privacy and sharing**. Learners can start with any activity.

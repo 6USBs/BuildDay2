@@ -5,18 +5,24 @@ import { PracticePasswordField } from '../../practice/password/PracticePasswordF
 import { PracticeButton, Step, type JourneyProps } from '../../practice/Step';
 import { usePracticeSession } from '../../practice/usePracticeSession';
 import { VerificationStep } from '../../practice/VerificationStep';
-import { ScenarioCard } from '../../practice/ScenarioCard';
+import { PracticeTexts } from './PracticeTexts';
 import { details } from './details';
 import { PasskeyPractice } from './PasskeyPractice';
 
-const sceneImage = new URL('./images/text-message.svg?no-inline', import.meta.url).href;
+const decisions = {
+  private: 'You kept the code private. You didn’t start this sign-in.',
+  check: 'You opened the service through your usual route. You can review unfamiliar activity without sharing a code.',
+  share: 'Sharing the code could let someone into your account. Keep unexpected codes private.',
+};
 
 export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
-  const [screen, setScreen] = useState<'start' | 'sign-in' | 'delivery' | 'verify' | 'success' | 'unexpected'>(
+  const [screen, setScreen] = useState<'start' | 'sign-in' | 'delivery' | 'verify' | 'success' | 'unexpected' | 'outcome'>(
     'start',
   );
   const [account, setAccount] = useState<PracticeAccount | null>(null);
   const session = usePracticeSession(setBusy);
+  const [guided, setGuided] = useState(true);
+  const [decision, setDecision] = useState<keyof typeof decisions>();
   const [password, setPassword] = useState('');
   const [recognised, setRecognised] = useState(false);
   const [recognitionError, setRecognitionError] = useState('');
@@ -25,6 +31,9 @@ export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
     session.reset();
     setAccount(null);
     setPassword('');
+    setRecognised(false);
+    setRecognitionError('');
+    setDecision(undefined);
     setScreen('start');
   }
 
@@ -37,19 +46,27 @@ export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
         busy={busy}
         error={session.error}
       >
-        <p>Use a password, then a code. This is called a second sign-in check, or MFA.</p>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() =>
-            void session.beginMfa((practiceAccount) => {
-              setAccount(practiceAccount);
-              setScreen('sign-in');
-            })
-          }
-        >
-          Open practice account
-        </button>
+        <p>Practise a sign-in you started, then decide what to do when a code arrives unexpectedly.</p>
+        <div className="actions" role="group" aria-label="How would you like to practise?">
+          <button type="button" className={guided ? undefined : 'secondary'} aria-pressed={guided}
+            onClick={() => setGuided(true)}>Guided</button>
+          <button type="button" className={guided ? 'secondary' : undefined} aria-pressed={!guided}
+            onClick={() => setGuided(false)}>Independent</button>
+        </div>
+        <div className="actions">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              void session.beginMfa((practiceAccount) => {
+                setAccount(practiceAccount);
+                setScreen('sign-in');
+              })
+            }
+          >
+            Open practice account
+          </button>
+        </div>
       </Step>
     );
   }
@@ -63,42 +80,45 @@ export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
         busy={busy}
         error={session.error}
       >
-        <div className="sample">
-          <p>
-            Username <strong>{account.username}</strong>
-          </p>
-          <p>
-            Practice password <strong>{account.password}</strong>
-          </p>
-        </div>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            void session.signIn(password, () => {
-              setAccount(null);
-              setPassword('');
-              setScreen('delivery');
-            });
-          }}
-        >
-          <PracticePasswordField
-            id="mfa-password"
-            label="Enter the practice password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            aria-invalid={!!session.error}
-            aria-describedby="error"
-            required
-          />
-          <div className="actions">
-            <button disabled={busy}>Sign in</button>
-            {session.error && (
-              <button type="button" className="secondary" disabled={busy} onClick={restart}>
-                Restart sign-in
-              </button>
-            )}
+        <div className="mfa-sign-in">
+          <div className="sample">
+            <h2>Practice credentials</h2>
+            <p>
+              Username <strong>{account.username}</strong>
+            </p>
+            <p>
+              Practice password <strong>{account.password}</strong>
+            </p>
           </div>
-        </form>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void session.signIn(password, () => {
+                setAccount(null);
+                setPassword('');
+                setScreen('delivery');
+              });
+            }}
+          >
+            <PracticePasswordField
+              id="mfa-password"
+              label="Enter the practice password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              aria-invalid={!!session.error}
+              aria-describedby="error"
+              required
+            />
+            <div className="actions">
+              <button disabled={busy}>Sign in</button>
+              {session.error && (
+                <button type="button" className="secondary" disabled={busy} onClick={restart}>
+                  Restart sign-in
+                </button>
+              )}
+            </div>
+          </form>
+        </div>
       </Step>
     );
   }
@@ -124,7 +144,9 @@ export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
         onUseSimulation={() => void session.changeDelivery({ delivery: 'simulated' }, () => {})}
         channel="text message"
         busy={busy}
+        guided={guided}
         context="You started this sign-in."
+        renderPracticeMessage={(code) => <PracticeTexts code={code} />}
         session={session}
         onVerified={() => setScreen('success')}
       />
@@ -145,77 +167,60 @@ export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
     );
   }
 
+  if (screen === 'outcome' && decision) {
+    return (
+      <Step journey={details.title} number={6}
+        title={decision === 'check' ? 'Account activity in your usual app' : 'What your choice means'}>
+        {decision === 'check' && <p className="sample"><strong>Account activity.</strong> Your earlier sign-in succeeded. There’s no new completed sign-in.</p>}
+        <p className="feedback">{decisions[decision]}</p>
+        <div className="actions">
+          <button type="button" onClick={() => finish(7, decisions[decision])}>Review what you learned</button>
+          <PracticeButton onClick={() => setScreen('unexpected')}>Try a different response</PracticeButton>
+        </div>
+      </Step>
+    );
+  }
+
   return (
-    <Step
-      journey={details.title}
-      number={5}
-      title={recognised ? 'Someone asks for the code' : 'A new code arrives'}
-      error={recognitionError}
-    >
-      <p>
-        <strong>Later that day, you’re making tea. Your phone gets a new text.</strong>
-      </p>
-      <ScenarioCard kind="message" image={sceneImage}>
-        <p>
-          <strong>Practice text message</strong>
-        </p>
-        <p>Your sign-in code</p>
-        <p>
-          <strong className="verification-code">694217</strong>
-        </p>
-      </ScenarioCard>
+    <Step journey={details.title} number={5}
+      title={recognised ? 'Someone asks for the code' : 'A new code arrives'} error={recognitionError}>
+      <p>Later that day, you’re making tea when a new sign-in code arrives.</p>
+      <PracticeTexts code="694217" showRequest={recognised} />
+      {guided ? (
+        <p>{recognised ? 'Think about who started the sign-in and where that code belongs.' : 'Think about what you were doing when the text arrived.'}</p>
+      ) : (
+        <details className="sample">
+          <summary>Show a hint</summary>
+          <p>Use a code only on the sign-in screen you opened yourself.</p>
+        </details>
+      )}
       {!recognised ? (
         <>
-          <p>
-            <strong>Did you start a sign-in just now?</strong>
-          </p>
+          <p><strong>Did you start a sign-in just now?</strong></p>
           <div className="actions">
-            <PracticeButton
-              onClick={() =>
-                setRecognitionError(
-                  'Your earlier sign-in is over. What were you doing just before this code arrived?',
-                )
-              }
-            >
-              Yes, I started it
-            </PracticeButton>
-            <button
-              type="button"
-              onClick={() => {
-                setRecognitionError('');
-                setRecognised(true);
-              }}
-            >
-              No, I didn’t start it
-            </button>
+            <PracticeButton onClick={() =>
+              setRecognitionError('Your earlier sign-in is over. What were you doing just before this code arrived?')
+            }>Yes, I started it</PracticeButton>
+            <button type="button" onClick={() => {
+              setRecognitionError('');
+              setRecognised(true);
+            }}>No, I didn’t start it</button>
           </div>
         </>
       ) : (
         <>
-          <div className="sample">
-            <p>
-              <strong>Message from an unknown number</strong>
-            </p>
-            <p>“This is account support. Can you send me the code you just got?”</p>
-          </div>
-          <p>What would you do?</p>
-          <div className="actions">
-            <button
-              type="button"
-              onClick={() => finish(6, 'You kept the code private. You didn’t start this sign-in.')}
-            >
-              Keep the code private
-            </button>
-            <PracticeButton
-              onClick={() =>
-                finish(
-                  6,
-                  'Sharing the code could let someone into your account. You didn’t start this sign-in.',
-                )
-              }
-            >
-              Share the example code
-            </PracticeButton>
+          <p><strong>What would you do?</strong></p>
+          <div className="mfa-decisions">
+            {([
+              ['private', 'Keep the code private'],
+              ['check', 'Check through my usual app'],
+              ['share', 'Share the example code'],
+            ] as const).map(([id, label]) => (
+              <button type="button" key={id} onClick={() => {
+                setDecision(id);
+                setScreen('outcome');
+              }}>{label}</button>
+            ))}
           </div>
         </>
       )}

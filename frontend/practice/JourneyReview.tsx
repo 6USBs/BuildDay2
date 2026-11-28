@@ -7,7 +7,12 @@ type Props = {
   feedback: string;
   evidence?: readonly string[];
   takeaways: string[];
-  reflection?: { practice: string; question: string; prompt: string };
+  reflection?: {
+    practice: string;
+    question: string;
+    prompt: string;
+    comparison?: readonly { title: string; guidance: string }[];
+  };
   onLeave: () => void;
   onRestart: () => void;
 };
@@ -22,6 +27,16 @@ export function JourneyReview({ title, step, feedback, evidence, takeaways, refl
         <section className="sample">
           <h2>Clues in this email</h2>
           <ul>{evidence.map((clue) => <li key={clue}>{clue}</li>)}</ul>
+        </section>
+      )}
+      {reflection?.comparison && (
+        <section aria-labelledby="review-comparison">
+          <h2 id="review-comparison">Compare the two situations</h2>
+          <div className="review-comparison">
+            {reflection.comparison.map(({ title, guidance }) => (
+              <div className="sample" key={title}><h3>{title}</h3><p>{guidance}</p></div>
+            ))}
+          </div>
         </section>
       )}
       {reflection && <h2>What to remember</h2>}
