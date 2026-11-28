@@ -1,39 +1,36 @@
 import { useRef } from 'react';
 import { journeys, type Journey } from '../journeys';
 import { JourneyIcon } from './JourneyIcon';
+import { cardTitles, categories, journeyOrder } from './journeyOrder';
+import { TrustedContactsDialog } from '../trust/TrustedContactsDialog';
+import type { TrustedContact } from '../trust/contacts';
 import './journeyPicker.css';
-
-const categories = [
-  { label: 'Start here', journeys: ['phone', 'signup', 'mfa', 'bank'] },
-  { label: 'Follow-ups', journeys: ['recovery', 'quiz', 'shopping', 'permissions'] },
-] as const satisfies readonly { label: string; journeys: readonly Journey[] }[];
-
-const journeyOrder: Journey[] = categories.flatMap((category): readonly Journey[] => category.journeys);
-
-const cardTitles: Record<Journey, string> = {
-  phone: 'Voice call',
-  signup: 'Sign up',
-  mfa: 'Sign-in code',
-  bank: 'Urgent email',
-  recovery: 'Reset password',
-  quiz: 'Quiz privacy',
-  shopping: 'Shopping scams',
-  permissions: 'App permissions',
-};
 
 type Props = {
   hidden: boolean;
   completed: ReadonlySet<Journey>;
+  contacts: readonly TrustedContact[];
+  onContactsChange: (contacts: TrustedContact[]) => void;
   onStart: (journey: Journey, button: HTMLButtonElement) => void;
 };
 
-export function JourneyPicker({ hidden, completed, onStart }: Props) {
+export function JourneyPicker({ hidden, completed, contacts, onContactsChange, onStart }: Props) {
   const help = useRef<HTMLDialogElement>(null);
   const next = journeyOrder.find((id) => !completed.has(id));
 
   return (
     <section className="journey-picker" aria-labelledby="welcome" hidden={hidden}>
       <h1 id="welcome">Choose a journey</h1>
+      <div className="journey-tools">
+        <TrustedContactsDialog contacts={contacts} onChange={onContactsChange} />
+        <button
+          type="button"
+          className="secondary journey-tool-button"
+          onClick={() => help.current?.showModal()}
+        >
+          Practice tips
+        </button>
+      </div>
       {categories.map(({ label, journeys: ids }, index) => (
         <section className="journey-group" key={label} aria-labelledby={`journey-group-${index}`}>
           <h2 id={`journey-group-${index}`}>{label}</h2>
@@ -45,6 +42,7 @@ export function JourneyPicker({ hidden, completed, onStart }: Props) {
                 <li key={id}>
                   <button
                     type="button"
+                    id={`journey-option-${id}`}
                     className="journey-option"
                     data-next={status === 'Next' ? true : undefined}
                     aria-label={cardTitles[id]}
@@ -75,12 +73,18 @@ export function JourneyPicker({ hidden, completed, onStart }: Props) {
           </ol>
         </section>
       ))}
-      <button type="button" className="secondary journey-help-trigger" onClick={() => help.current?.showModal()}>
-        Practising with someone?
-      </button>
       <dialog ref={help} className="journey-help" aria-labelledby="journey-help-title">
         <h2 id="journey-help-title">Practising with someone?</h2>
-        <p>Let them choose each answer. Ask what they would do next time.</p>
+        <p>
+          <strong>
+            {completed.size} of {journeyOrder.length} journeys finished in this visit.
+          </strong>
+        </p>
+        <ul>
+          <li>Let the learner make each choice.</li>
+          <li>Notice when they need a prompt.</li>
+          <li>Ask what they’d do if a code arrived unexpectedly.</li>
+        </ul>
         <button type="button" onClick={() => help.current?.close()}>
           Close
         </button>

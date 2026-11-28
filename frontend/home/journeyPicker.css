@@ -13,6 +13,10 @@
   margin-block: 0 1.6rem;
 }
 
+.journey-group:last-of-type {
+  margin-bottom: 0;
+}
+
 .journey-group + .journey-group {
   padding-top: 1.1rem;
   border-top: 1px solid var(--line);
@@ -187,8 +191,24 @@
     font-size: .8rem;
   }
 
-  .journey-help-trigger {
+  .journey-tool-button {
     min-height: 44px;
     padding-block: .25rem;
+  }
+}
+
+.journey-tools {
+  display: flex;
+  align-items: start;
+  gap: .45rem;
+  margin-bottom: .35rem;
+}
+
+@media (max-width: 24rem) {
+  .journey-tools > button {
+    flex: 1 1 auto;
+    padding-inline: .3rem;
+    font-size: .88rem;
+    line-height: 1.2;
   }
 }

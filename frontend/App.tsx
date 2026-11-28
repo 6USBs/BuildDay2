@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { JourneyPicker } from './home/JourneyPicker';
+import { cardTitles, journeyOrder } from './home/journeyOrder';
 import { journeys, type Journey } from './journeys';
 import { JourneyReview } from './practice/JourneyReview';
+import type { TrustedContact } from './trust/contacts';
 
 export function App() {
   const [journey, setJourney] = useState<Journey | null>(null);
   const [review, setReview] = useState<{ step: number; feedback: string } | null>(null);
   const [completed, setCompleted] = useState<ReadonlySet<Journey>>(() => new Set());
+  const [contacts, setContacts] = useState<TrustedContact[]>([]);
   const [large, setLarge] = useState(false);
   const [busy, setBusy] = useState(false);
   const launchButton = useRef<HTMLButtonElement | null>(null);
@@ -25,6 +28,13 @@ export function App() {
   }
 
   const current = journey ? journeys[journey] : null;
+  const next = journeyOrder.find((id) => !completed.has(id));
+
+  function openNext(id: Journey) {
+    launchButton.current = document.querySelector<HTMLButtonElement>(`#journey-option-${id}`);
+    setReview(null);
+    setJourney(id);
+  }
 
   return (
     <>
@@ -45,6 +55,8 @@ export function App() {
         <JourneyPicker
           hidden={!!journey}
           completed={completed}
+          contacts={contacts}
+          onContactsChange={setContacts}
           onStart={(id, button) => {
             launchButton.current = button;
             setJourney(id);
@@ -60,11 +72,13 @@ export function App() {
                 title={current.title}
                 takeaways={current.takeaways}
                 {...review}
+                next={next ? { title: cardTitles[next], open: () => openNext(next) } : undefined}
                 onLeave={leave}
                 onRestart={() => setReview(null)}
               />
             ) : (
               <current.Component
+                contacts={contacts}
                 busy={busy}
                 setBusy={setBusy}
                 finish={(step, feedback) => {

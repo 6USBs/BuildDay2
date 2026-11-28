@@ -3,8 +3,12 @@ import { PracticeButton, Step, type JourneyProps } from '../../practice/Step';
 import { usePracticeSession } from '../../practice/usePracticeSession';
 import { VerificationStep } from '../../practice/VerificationStep';
 import { details } from './details';
+import { CompareContact } from '../../trust/CompareContact';
+import { exampleContacts } from '../../trust/contacts';
 
-export function BankEmailJourney({ busy, setBusy, finish }: JourneyProps) {
+const sender = 'alerts@account-check.example.invalid';
+
+export function BankEmailJourney({ busy, setBusy, finish, contacts }: JourneyProps) {
   const [screen, setScreen] = useState<'enrol' | 'verify' | 'inbox' | 'email' | 'login'>('enrol');
   const [bank, setBank] = useState('Alder Bank');
   const [timing, setTiming] = useState('Now');
@@ -75,25 +79,36 @@ export function BankEmailJourney({ busy, setBusy, finish }: JourneyProps) {
   }
 
   if (screen === 'email') {
+    const saved = contacts.find(
+      (contact) => contact.name.toLowerCase() === bank.toLowerCase() && contact.email,
+    );
+    const address = saved?.email ?? exampleContacts.find((contact) => contact.name === bank)?.email;
+
     return (
       <Step journey={details.title} number={4} title="Read the practice email">
         <div className="sample">
           <p>
-            <strong>From</strong> · {bank} &lt;alerts@account-check.example.invalid&gt;
+            <strong>From</strong> · {bank} &lt;{sender}&gt;
           </p>
           <p>
             <strong>Subject</strong> · Your account will be locked today
           </p>
           <p>We noticed unusual activity. Sign in within 30 minutes to keep using your account.</p>
         </div>
+        {address && (
+          <CompareContact
+            name={bank}
+            source={saved ? 'Saved contact' : 'Example contact'}
+            incoming={sender}
+            saved={address}
+            channel="email"
+          />
+        )}
         <p>Look at the sender and what they ask you to do. How would you check?</p>
         <div className="actions">
           <button
             onClick={() =>
-              finish(
-                5,
-                'Your usual app is a safer way to check. The email tried to rush you.',
-              )
+              finish(5, 'Your usual app is a safer way to check. The email tried to rush you.')
             }
           >
             Open my usual bank app
@@ -111,32 +126,16 @@ export function BankEmailJourney({ busy, setBusy, finish }: JourneyProps) {
           <strong>Address shown</strong> · account-check.example.invalid
         </p>
       </div>
-      <p>
-        This is a pretend sign-in page.
-      </p>
+      <p>This is a pretend sign-in page.</p>
       <label htmlFor="example-user">Practice username</label>
       <input id="example-user" readOnly value="practice-learner" />
       <label htmlFor="example-password">Practice password</label>
       <input id="example-password" readOnly value="demo-only" />
       <div className="actions">
-        <button
-          onClick={() =>
-            finish(
-              6,
-              'You spotted the unusual address before sharing details.',
-            )
-          }
-        >
+        <button onClick={() => finish(6, 'You spotted the unusual address before sharing details.')}>
           Leave and check separately
         </button>
-        <PracticeButton
-          onClick={() =>
-            finish(
-              6,
-              'A fake sign-in page can steal your password.',
-            )
-          }
-        >
+        <PracticeButton onClick={() => finish(6, 'A fake sign-in page can steal your password.')}>
           Submit example details
         </PracticeButton>
       </div>

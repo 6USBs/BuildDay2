@@ -39,6 +39,8 @@ Open <http://127.0.0.1:3000>. Flask serves the built frontend and the API from t
 
 ## Walk through a journey
 
+For a contact comparison, open **Trusted contacts** and add a fictional example such as Sam or Alder Bank. The list stays in the current tab. The voice-call and urgent-email journeys show the incoming details alongside the practice contact.
+
 1. Under **Start here**, choose **Check an urgent email**. Choose Alder Bank or Fern Bank and a simulated delivery time. The example email address is already filled in.
 2. Send a practice code, open the simulated message and enter its six digits. Try a wrong code first to see how the learner can recover.
 3. If you chose tomorrow, select **Jump to tomorrow**. Open the inbox and notice the urgent deadline and unfamiliar sender.

@@ -7,7 +7,7 @@ import { details } from './details';
 
 const sample = { name: 'Pat Green', email: 'pat@example.invalid' };
 
-export function AccountCreationJourney({ busy, setBusy, finish }: JourneyProps) {
+export function AccountCreationJourney({ busy, setBusy, finish, contacts }: JourneyProps) {
   const [screen, setScreen] = useState<'details' | 'password' | 'verify'>('details');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -82,6 +82,7 @@ export function AccountCreationJourney({ busy, setBusy, finish }: JourneyProps) 
       >
         <p>Make one up for Willow Shop.</p>
         <PracticePasswordForm
+          contacts={contacts}
           busy={busy}
           submitLabel="Send practice email"
           onSubmit={() => void session.begin('signup', () => setScreen('verify'))}

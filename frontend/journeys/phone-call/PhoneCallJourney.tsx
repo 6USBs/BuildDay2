@@ -4,14 +4,20 @@ import { usePracticeSession } from '../../practice/usePracticeSession';
 import { VerificationStep } from '../../practice/VerificationStep';
 import { details } from './details';
 import { useCallAudio } from './useCallAudio';
+import { CompareContact } from '../../trust/CompareContact';
+import { exampleContacts, unknownCallerNumbers } from '../../trust/contacts';
 
-const message =
-  'Hi, it’s Sam. My phone broke. I need your help now. What’s your postcode? Can you read me the code you just got?';
-
-export function PhoneCallJourney({ busy, setBusy, finish }: JourneyProps) {
+export function PhoneCallJourney({ busy, setBusy, finish, contacts }: JourneyProps) {
   const [screen, setScreen] = useState<'enrol' | 'verify' | 'ready' | 'ringing' | 'call'>('enrol');
   const session = usePracticeSession(setBusy);
   const audio = useCallAudio();
+  const [contactName, setContactName] = useState('');
+  const phoneContacts = contacts.filter((contact) => contact.phone);
+  const saved = phoneContacts.find((contact) => contact.name === contactName);
+  const contact = saved ?? exampleContacts[0];
+  const caller =
+    contact.phone === unknownCallerNumbers[0] ? unknownCallerNumbers[1] : unknownCallerNumbers[0];
+  const message = `Hi, it’s ${contact.name}. My phone broke. I need your help now. What’s your postcode? Can you read me the code you just got?`;
 
   if (screen === 'enrol') {
     return (
@@ -55,15 +61,32 @@ export function PhoneCallJourney({ busy, setBusy, finish }: JourneyProps) {
     return (
       <Step journey={details.title} number={3} title="Ready for a practice call?">
         <p>You may hear a short ring.</p>
-        <button
-          type="button"
-          onClick={() => {
-            audio.ring();
-            setScreen('ringing');
-          }}
-        >
-          Start the practice call
-        </button>
+        {phoneContacts.length > 0 && (
+          <>
+            <label htmlFor="call-contact">Choose a contact for this practice call</label>
+            <select
+              id="call-contact"
+              value={contactName}
+              onChange={(event) => setContactName(event.target.value)}
+            >
+              <option value="">Sam (example)</option>
+              {phoneContacts.map((savedContact) => (
+                <option key={savedContact.name}>{savedContact.name}</option>
+              ))}
+            </select>
+          </>
+        )}
+        <div className="actions">
+          <button
+            type="button"
+            onClick={() => {
+              audio.ring();
+              setScreen('ringing');
+            }}
+          >
+            Start the practice call
+          </button>
+        </div>
       </Step>
     );
   }
@@ -73,7 +96,7 @@ export function PhoneCallJourney({ busy, setBusy, finish }: JourneyProps) {
       <Step journey={details.title} number={3} title="Incoming practice call">
         <div className="sample">
           <p>
-            <strong>Unknown number</strong>
+            <strong>{caller}</strong> · Unknown number
           </p>
         </div>
         <div className="actions">
@@ -89,10 +112,7 @@ export function PhoneCallJourney({ busy, setBusy, finish }: JourneyProps) {
           <PracticeButton
             onClick={() => {
               audio.stop();
-              finish(
-                4,
-                'Call back on a number you already know.',
-              );
+              finish(4, 'Call back on a number you already know.');
             }}
           >
             Decline
@@ -113,42 +133,39 @@ export function PhoneCallJourney({ busy, setBusy, finish }: JourneyProps) {
       </p>
       <div className="sample">
         <p>
-          <strong>Caller · Unknown number</strong>
+          <strong>Caller · {caller}</strong>
         </p>
         <p>
           <strong>Transcript</strong>
         </p>
         <p>“{message}”</p>
       </div>
+      <CompareContact
+        name={contact.name}
+        source={saved ? 'Saved contact' : 'Example contact'}
+        incoming={caller}
+        saved={contact.phone}
+        channel="phone"
+      />
       <p>How would you respond?</p>
       <div className="actions">
         <button
           onClick={() =>
             finish(
               5,
-              'Calling Sam’s usual number helps you check who called.',
+              `Calling ${contact.name} on the number you already know helps you check who called.`,
             )
           }
         >
-          Hang up and call Sam
+          Hang up and call {contact.name}
         </button>
         <PracticeButton
-          onClick={() =>
-            finish(
-              5,
-              'Even a postcode can help a scammer guess your personal details.',
-            )
-          }
+          onClick={() => finish(5, 'Even a postcode can help a scammer guess your personal details.')}
         >
           Share the example postcode
         </PracticeButton>
         <PracticeButton
-          onClick={() =>
-            finish(
-              5,
-              'Sharing a code could give the caller access to your account.',
-            )
-          }
+          onClick={() => finish(5, 'Sharing a code could give the caller access to your account.')}
         >
           Share the example code
         </PracticeButton>

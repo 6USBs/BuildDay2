@@ -1,0 +1,88 @@
+.trusted-dialog {
+  width: min(34rem, calc(100% - 1rem));
+  max-height: calc(100dvh - 1rem);
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.trusted-dialog::backdrop {
+  background: rgb(24 35 56 / 55%);
+}
+
+.trusted-dialog-header,
+.trusted-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+.trusted-dialog-header {
+  margin-bottom: .65rem;
+}
+
+.trusted-dialog-header h2 {
+  margin: 0;
+}
+
+.trusted-list {
+  padding: 0;
+  list-style: none;
+}
+
+.trusted-list li {
+  padding-block: .55rem;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.trusted-list span {
+  display: block;
+}
+
+.trusted-note {
+  color: var(--muted);
+  margin: .75rem 0 0;
+}
+
+.trusted-trigger {
+  gap: .5rem;
+  text-align: left;
+}
+
+.trusted-icon {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: 1.2rem;
+  height: 1.25rem;
+  border: .11rem solid currentColor;
+  border-left-width: .24rem;
+  border-radius: .16rem;
+}
+
+.trusted-icon::before,
+.trusted-icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  border: .09rem solid currentColor;
+}
+
+.trusted-icon::before {
+  top: .1rem;
+  width: .3rem;
+  height: .3rem;
+  border-radius: 50%;
+}
+
+.trusted-icon::after {
+  bottom: .1rem;
+  width: .52rem;
+  height: .22rem;
+  border-radius: .3rem .3rem .08rem .08rem;
+}

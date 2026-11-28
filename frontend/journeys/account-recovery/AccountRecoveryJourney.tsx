@@ -5,7 +5,7 @@ import { usePracticeSession } from '../../practice/usePracticeSession';
 import { VerificationStep } from '../../practice/VerificationStep';
 import { details } from './details';
 
-export function AccountRecoveryJourney({ busy, setBusy, finish }: JourneyProps) {
+export function AccountRecoveryJourney({ busy, setBusy, finish, contacts }: JourneyProps) {
   const [screen, setScreen] = useState<'sign-in' | 'request' | 'verify' | 'password'>('sign-in');
   const session = usePracticeSession(setBusy);
 
@@ -62,6 +62,7 @@ export function AccountRecoveryJourney({ busy, setBusy, finish }: JourneyProps) 
   return (
     <Step journey={details.title} title="Choose a new practice password" number={4}>
       <PracticePasswordForm
+        contacts={contacts}
         submitLabel="Reset password"
         onSubmit={() => finish(5, 'You reset the password from a sign-in page you opened yourself.')}
       />

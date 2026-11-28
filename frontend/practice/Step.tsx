@@ -1,8 +1,10 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import type { TrustedContact } from '../trust/contacts';
 
 export type FinishJourney = (step: number, feedback: string) => void;
 
 export type JourneyProps = {
+  contacts: readonly TrustedContact[];
   busy: boolean;
   setBusy: (busy: boolean) => void;
   finish: FinishJourney;

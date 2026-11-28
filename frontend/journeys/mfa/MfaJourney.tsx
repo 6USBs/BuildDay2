@@ -13,6 +13,8 @@ export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
   const [account, setAccount] = useState<PracticeAccount | null>(null);
   const session = usePracticeSession(setBusy);
   const [password, setPassword] = useState('');
+  const [recognised, setRecognised] = useState(false);
+  const [recognitionError, setRecognitionError] = useState('');
 
   function restart() {
     session.reset();
@@ -124,9 +126,14 @@ export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
   }
 
   return (
-    <Step journey={details.title} number={4} title="A code you didn’t ask for">
+    <Step
+      journey={details.title}
+      number={4}
+      title={recognised ? 'Someone asks for the code' : 'A new code arrives'}
+      error={recognitionError}
+    >
       <p>
-        <strong>Later that day, a code arrives. You haven’t tried to sign in again.</strong>
+        <strong>Later that day, you’re making tea. Your phone gets a new text.</strong>
       </p>
       <div className="sample">
         <p>
@@ -136,31 +143,61 @@ export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
           Your sign-in code is <strong>694217</strong>.
         </p>
       </div>
-      <div className="sample">
-        <p>
-          <strong>Message from an unknown number</strong>
-        </p>
-        <p>“This is account support. Can you send me the code you just got?”</p>
-      </div>
-      <p>What would you do?</p>
-      <div className="actions">
-        <button
-          type="button"
-          onClick={() => finish(5, 'You kept the code private. You didn’t start this sign-in.')}
-        >
-          Keep the code private
-        </button>
-        <PracticeButton
-          onClick={() =>
-            finish(
-              5,
-              'Sharing the code could let someone into your account. You didn’t start this sign-in.',
-            )
-          }
-        >
-          Share the example code
-        </PracticeButton>
-      </div>
+      {!recognised ? (
+        <>
+          <p>
+            <strong>Did you start a sign-in just now?</strong>
+          </p>
+          <div className="actions">
+            <PracticeButton
+              onClick={() =>
+                setRecognitionError(
+                  'Your earlier sign-in is over. What were you doing just before this code arrived?',
+                )
+              }
+            >
+              Yes, I started it
+            </PracticeButton>
+            <button
+              type="button"
+              onClick={() => {
+                setRecognitionError('');
+                setRecognised(true);
+              }}
+            >
+              No, I didn’t start it
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="sample">
+            <p>
+              <strong>Message from an unknown number</strong>
+            </p>
+            <p>“This is account support. Can you send me the code you just got?”</p>
+          </div>
+          <p>What would you do?</p>
+          <div className="actions">
+            <button
+              type="button"
+              onClick={() => finish(5, 'You kept the code private. You didn’t start this sign-in.')}
+            >
+              Keep the code private
+            </button>
+            <PracticeButton
+              onClick={() =>
+                finish(
+                  5,
+                  'Sharing the code could let someone into your account. You didn’t start this sign-in.',
+                )
+              }
+            >
+              Share the example code
+            </PracticeButton>
+          </div>
+        </>
+      )}
     </Step>
   );
 }
