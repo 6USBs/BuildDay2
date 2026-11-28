@@ -27,7 +27,8 @@ export function App() {
   }
 
   const current = journey ? journeys[journey] : null;
-  const reflection = journey === 'bank' || journey === 'quiz' || journey === 'shopping' || journey === 'permissions'
+  const reflection = journey === 'bank' || journey === 'quiz' || journey === 'shopping'
+    || journey === 'permissions' || journey === 'recovery' || journey === 'mfa'
     ? journeys[journey].reflection
     : undefined;
 

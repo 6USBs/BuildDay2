@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { PracticeInbox } from './PracticeInbox';
 import { Step } from './Step';
 import type { usePracticeSession } from './usePracticeSession';
@@ -18,6 +18,7 @@ type VerificationProps = {
   onExpired?: () => void;
   onLiveResend?: () => void;
   onUseSimulation?: () => void;
+  renderPracticeMessage?: (code: string) => ReactNode;
 };
 
 export function VerificationStep({
@@ -35,6 +36,7 @@ export function VerificationStep({
   onExpired,
   onLiveResend,
   onUseSimulation,
+  renderPracticeMessage,
 }: VerificationProps) {
   const [revision, setRevision] = useState(0);
 
@@ -53,15 +55,18 @@ export function VerificationStep({
       {session.liveChannel ? (
         <p>Check your own {channel === 'email' ? 'email inbox' : 'text messages'} for the Safe Steps training code.</p>
       ) : guided ? (
-        <p>Open the simulated {channel}. Type its six-digit code below.</p>
+        <p>{renderPracticeMessage
+          ? 'Read the practice message and enter its six-digit code on this sign-in screen.'
+          : `Open the simulated ${channel} and enter its six-digit code.`}</p>
       ) : (
         <details className="sample">
           <summary>Show a hint</summary>
           <p>Open the practice {channel === 'email' ? 'inbox' : 'text message'} and copy the six digits into the code field.</p>
         </details>
       )}
-      <div key={`${session.liveChannel ?? 'simulated'}-${revision}`}>
-        {session.liveChannel ? null : emailSender ? (
+      <div className={!session.liveChannel && renderPracticeMessage ? 'verification-with-message' : undefined}
+        key={`${session.liveChannel ?? 'simulated'}-${revision}`}>
+        {session.liveChannel ? null : renderPracticeMessage ? renderPracticeMessage(session.code) : emailSender ? (
           <PracticeInbox sender={emailSender} code={session.code} purpose={emailPurpose} />
         ) : (
           <details className="sample">
