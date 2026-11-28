@@ -2,15 +2,19 @@
 
 import hashlib
 import hmac
-import json
+import logging
 import secrets
 import threading
 import time
-from http import HTTPStatus
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from flask import Flask, jsonify, request, send_from_directory
+from werkzeug.exceptions import BadRequest, RequestEntityTooLarge
+
 DIST = Path(__file__).resolve().parents[1] / "dist"
+app = Flask(__name__, static_folder=None)
+app.config["MAX_CONTENT_LENGTH"] = 4096
+
 SESSION_SECONDS = 15 * 60
 MAX_SESSIONS = 500
 MAX_ATTEMPTS = 5
@@ -103,63 +107,52 @@ def dispatch(method, path, session_id, body):
     raise ApiError(422, message)
 
 
-class Handler(SimpleHTTPRequestHandler):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=str(DIST), **kwargs)
+@app.after_request
+def set_response_headers(response):
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
+    )
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    if request.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
-    def end_headers(self):
-        self.send_header(
-            "Content-Security-Policy",
-            "default-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
-        )
-        self.send_header("X-Content-Type-Options", "nosniff")
-        super().end_headers()
 
-    def log_request(self, code="-", size="-"):
-        # Suppress demo request logs, including URLs supplied by clients.
-        pass
+@app.route("/api/<path:route>", methods=["GET", "POST", "DELETE"])
+def practice_api(route):
+    try:
+        body = {}
+        if request.method == "POST":
+            if request.mimetype != "application/json":
+                raise ApiError(415, "Send practice data as JSON.")
+            if request.content_length is not None and not 0 < request.content_length <= 4096:
+                raise ApiError(400, "Practice requests must contain up to 4 KB of data.")
+            body = request.get_json()
+            if not isinstance(body, dict):
+                raise ApiError(400, "The practice request must be a JSON object.")
+        with session_lock:
+            status, result = dispatch(
+                request.method, f"/api/{route}", request.headers.get("X-Practice-Session"), body
+            )
+    except ApiError as error:
+        status, result = error.status, {"error": error.message}
+    except RequestEntityTooLarge:
+        status, result = 400, {"error": "Practice requests must contain up to 4 KB of data."}
+    except (BadRequest, ValueError):
+        status, result = 400, {"error": "The practice request could not be read."}
+    return jsonify(result), status
 
-    def do_GET(self):
-        if self.path.startswith("/api/"):
-            self.handle_api()
-        else:
-            super().do_GET()
 
-    def list_directory(self, path):
-        self.send_error(HTTPStatus.NOT_FOUND)
-        return None
+@app.get("/")
+def frontend():
+    if not (DIST / "index.html").is_file():
+        return "Start the frontend with npm run dev, or run npm run build and refresh.", 503
+    return send_from_directory(DIST, "index.html")
 
-    def do_POST(self):
-        self.handle_api()
 
-    def do_DELETE(self):
-        self.handle_api()
-
-    def handle_api(self):
-        try:
-            body = {}
-            if self.command == "POST":
-                if self.headers.get_content_type() != "application/json":
-                    raise ApiError(415, "Send practice data as JSON.")
-                length = int(self.headers.get("Content-Length", "0"))
-                if not 0 < length <= 4096:
-                    raise ApiError(400, "Practice requests must contain up to 4 KB of data.")
-                body = json.loads(self.rfile.read(length))
-                if not isinstance(body, dict):
-                    raise ApiError(400, "The practice request must be a JSON object.")
-            with session_lock:
-                status, result = dispatch(self.command, self.path, self.headers.get("X-Practice-Session"), body)
-        except ApiError as error:
-            status, result = error.status, {"error": error.message}
-        except (ValueError, UnicodeError):
-            status, result = 400, {"error": "The practice request could not be read."}
-        response = json.dumps(result).encode()
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("Content-Length", str(len(response)))
-        self.end_headers()
-        self.wfile.write(response)
+@app.get("/assets/<path:filename>")
+def frontend_asset(filename):
+    return send_from_directory(DIST / "assets", filename)
 
 
 def reap_sessions():
@@ -171,9 +164,7 @@ def reap_sessions():
 
 if __name__ == "__main__":
     threading.Thread(target=reap_sessions, daemon=True).start()
-    with ThreadingHTTPServer(("127.0.0.1", 3000), Handler) as server:
-        print("Safe Steps Python server: http://127.0.0.1:3000", flush=True)
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            pass
+    # Keep practice data and user-supplied URLs out of the development access log.
+    logging.getLogger("werkzeug").setLevel(logging.ERROR)
+    print("Safe Steps Flask server: http://127.0.0.1:3000", flush=True)
+    app.run(host="127.0.0.1", port=3000)

@@ -4,14 +4,17 @@ Safe Steps is a Build Day 2 prototype for practising online safety. It is design
 
 ## Run the demo
 
-Install Node.js 22.12 or later and Python 3.10 or later. The React and TypeScript app is in `frontend/`. The Python API is in `backend/server.py` and uses the standard library.
+Install Node.js 22.12 or later and Python 3.10 or later. The React and TypeScript app is in `frontend/`. The Flask API is in `backend/server.py`.
 
 ```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements.txt
 npm ci
 npm run api
 ```
 
-In a second terminal, run `npm run dev` and open the local URL printed by Vite (usually http://localhost:5173). Vite forwards API requests to Python on port 3000.
+In a second terminal, run `npm run dev` and open the local URL printed by Vite (usually http://localhost:5173). Vite forwards API requests to Flask on port 3000. You can also start Flask directly with `.venv/bin/python backend/server.py`.
 
 For a single-server demo, run `npm run build`, then `npm start` and open http://127.0.0.1:3000. Stop the development API first if it is still running.
 
