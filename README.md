@@ -4,7 +4,16 @@ Safe Steps is a Build Day 2 prototype for practising online safety. It is design
 
 ## Run the demo
 
-Open `index.html` in a browser. The prototype uses HTML, CSS and JavaScript and needs no installation, accounts or external services.
+Install Node.js 22.12 or later and Python 3.10 or later. The React and TypeScript app is in `frontend/`. The Python API is in `backend/server.py` and uses the standard library.
+
+```sh
+npm ci
+npm run api
+```
+
+In a second terminal, run `npm run dev` and open the local URL printed by Vite (usually http://localhost:5173). Vite forwards API requests to Python on port 3000.
+
+For a single-server demo, run `npm run build`, then `npm start` and open http://127.0.0.1:3000. Stop the development API first if it is still running.
 
 ## Walk through a journey
 
@@ -18,7 +27,7 @@ The other journeys cover an impersonation call with simulated SMS verification, 
 
 ## Demo privacy
 
-All contacts, services, messages and calls are fictional. The site uses prefilled sample contact details and asks learners to make up a practice password. The generated three-word samples are for teaching. Choices and the temporary practice password live in browser memory. The password clears after successful sign-in or reset, and leaving the journey or reloading discards its state. The app uses no storage, analytics or messaging API.
+All contacts, services, messages and calls are fictional. The site uses prefilled sample contact details and asks learners to make up a practice password. The generated three-word samples are for teaching. The browser sends the practice password to the Python API to set up and verify sign-in. Python holds a keyed digest, a simulated code and an opaque session ID in memory. It removes the digest after sign-in and clears the session after verification, when the learner leaves the journey, or when it expires after 15 minutes. A reload attempts to discard the session too. The app uses no database, analytics or messaging provider.
 
 ## Later real-device practice
 

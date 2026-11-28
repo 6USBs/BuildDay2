@@ -67,3 +67,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3
 [hidden] { display: none !important; }
 @media (max-width: 50rem) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 34rem) { .hero, .cards { grid-template-columns: 1fr; } .art { display: none; } }
+.brand { padding: 0; border: 0; background: transparent; }
+button:disabled { cursor: wait; opacity: .7; }
+.error:empty { margin: 0; }
+.error:not(:empty) { margin: .75rem 0 0; }
