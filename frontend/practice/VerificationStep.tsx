@@ -8,6 +8,7 @@ type VerificationProps = {
   channel: 'email' | 'text message';
   busy: boolean;
   context?: string;
+  keepSession?: boolean;
   session: Pick<ReturnType<typeof usePracticeSession>, 'code' | 'error' | 'resend' | 'verify'>;
   onVerified: () => void;
 };
@@ -18,6 +19,7 @@ export function VerificationStep({
   channel,
   busy,
   context,
+  keepSession = false,
   session,
   onVerified,
 }: VerificationProps) {
@@ -49,7 +51,7 @@ export function VerificationStep({
           onSubmit={(event) => {
             event.preventDefault();
             const value = String(new FormData(event.currentTarget).get('code') ?? '').trim();
-            void session.verify(value, onVerified);
+            void session.verify(value, onVerified, keepSession);
           }}
         >
           <label htmlFor="code">Six-digit code</label>

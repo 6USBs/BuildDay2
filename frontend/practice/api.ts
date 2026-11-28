@@ -26,6 +26,13 @@ export const api = {
     request<{ sessionId: string; account: PracticeAccount }>('sessions', { journey: 'mfa' }),
   beginVerification: (journey: Extract<Journey, 'bank' | 'phone' | 'signup' | 'recovery'>) =>
     request<{ sessionId: string; code: string }>('sessions', { journey }),
+  beginShop: (password: string) =>
+    request<{ sessionId: string; code: string }>('sessions', { journey: 'shop', password }),
+  shopSignIn: (sessionId: string, password: string) =>
+    request<{ code: string }>('shop/sign-in', { password }, sessionId),
+  shopRecover: (sessionId: string) => request<{ code: string }>('shop/recover', {}, sessionId),
+  shopReset: (sessionId: string, password: string) =>
+    request<object>('shop/reset', { password }, sessionId),
   createAccount: (password: string) =>
     request<{ sessionId: string }>('sessions', { journey: 'password', password }),
   signIn: (sessionId: string, password: string) =>

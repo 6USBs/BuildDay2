@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { journeys, type Journey } from '../journeys';
 import { JourneyIcon } from './JourneyIcon';
+import { LearningCheck } from './LearningCheck';
 import { cardTitles, categories, journeyOrder } from './journeyOrder';
 import { TrustedContactsDialog } from '../trust/TrustedContactsDialog';
 import type { TrustedContact } from '../trust/contacts';
@@ -85,6 +86,16 @@ export function JourneyPicker({ hidden, completed, contacts, onContactsChange, o
           <li>Notice when they need a prompt.</li>
           <li>Ask what they’d do if a code arrived unexpectedly.</li>
         </ul>
+        <LearningCheck />
+        <details className="sample">
+          <summary>What happens to practice data?</summary>
+          <p>Use made-up details. Calls, texts and emails stay inside Safe Steps.</p>
+          <p>Trusted contacts, progress and check answers clear when you reload or close this tab.</p>
+          <p>
+            The server checks practice codes and Willow Shop passwords. Temporary practice records expire
+            after 15 minutes.
+          </p>
+        </details>
         <button type="button" onClick={() => help.current?.close()}>
           Close
         </button>

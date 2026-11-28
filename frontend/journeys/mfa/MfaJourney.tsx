@@ -5,6 +5,7 @@ import { PracticeButton, Step, type JourneyProps } from '../../practice/Step';
 import { usePracticeSession } from '../../practice/usePracticeSession';
 import { VerificationStep } from '../../practice/VerificationStep';
 import { details } from './details';
+import { PasskeyPractice } from './PasskeyPractice';
 
 export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
   const [screen, setScreen] = useState<'start' | 'sign-in' | 'verify' | 'success' | 'unexpected'>(
@@ -118,6 +119,7 @@ export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
         <div className="feedback">
           <p>You started the sign-in and entered the code on the same screen.</p>
         </div>
+        <PasskeyPractice />
         <button type="button" onClick={() => setScreen('unexpected')}>
           Try the next situation
         </button>

@@ -55,6 +55,30 @@ export function usePracticeSession(setBusy: (busy: boolean) => void) {
         setCode(result.code);
         onReady();
       }),
+    beginShop: (password: string, onReady: () => void) =>
+      run(async () => {
+        const result = await api.beginShop(password);
+        sessionId.current = result.sessionId;
+        setCode(result.code);
+        onReady();
+      }),
+    shopSignIn: (password: string, onReady: () => void) =>
+      run(async () => {
+        const result = await api.shopSignIn(currentSession(), password);
+        setCode(result.code);
+        onReady();
+      }),
+    shopRecover: (onReady: () => void) =>
+      run(async () => {
+        const result = await api.shopRecover(currentSession());
+        setCode(result.code);
+        onReady();
+      }),
+    shopReset: (password: string, onReady: () => void) =>
+      run(async () => {
+        await api.shopReset(currentSession(), password);
+        onReady();
+      }),
     beginMfa: (onReady: (account: PracticeAccount) => void) =>
       run(async () => {
         const result = await api.beginMfa();
@@ -79,10 +103,10 @@ export function usePracticeSession(setBusy: (busy: boolean) => void) {
         setCode(result.code);
         onReady();
       }),
-    verify: (value: string, onReady: () => void) =>
+    verify: (value: string, onReady: () => void, keepSession = false) =>
       run(async () => {
         await api.verify(currentSession(), value);
-        sessionId.current = null;
+        if (!keepSession) sessionId.current = null;
         setCode('');
         onReady();
       }),

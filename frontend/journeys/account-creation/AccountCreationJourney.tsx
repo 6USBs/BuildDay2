@@ -4,11 +4,12 @@ import { PracticePasswordForm } from '../../practice/password/PracticePasswordFo
 import { usePracticeSession } from '../../practice/usePracticeSession';
 import { VerificationStep } from '../../practice/VerificationStep';
 import { details } from './details';
+import { ShopAccountSteps } from './ShopAccountSteps';
 
 const sample = { name: 'Pat Green', email: 'pat@example.invalid' };
 
 export function AccountCreationJourney({ busy, setBusy, finish, contacts }: JourneyProps) {
-  const [screen, setScreen] = useState<'details' | 'password' | 'verify'>('details');
+  const [screen, setScreen] = useState<'details' | 'password' | 'verify' | 'account'>('details');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const session = usePracticeSession(setBusy);
@@ -85,11 +86,14 @@ export function AccountCreationJourney({ busy, setBusy, finish, contacts }: Jour
           contacts={contacts}
           busy={busy}
           submitLabel="Send practice email"
-          onSubmit={() => void session.begin('signup', () => setScreen('verify'))}
+          onSubmit={(password) => void session.beginShop(password, () => setScreen('verify'))}
         />
       </Step>
     );
   }
+
+  if (screen === 'account')
+    return <ShopAccountSteps contacts={contacts} busy={busy} finish={finish} session={session} />;
 
   return (
     <VerificationStep
@@ -99,9 +103,8 @@ export function AccountCreationJourney({ busy, setBusy, finish, contacts }: Jour
       busy={busy}
       context="You started this sign-up at Willow Shop."
       session={session}
-      onVerified={() =>
-        finish(4, 'You finished signing up at Willow Shop and confirmed the practice email.')
-      }
+      keepSession
+      onVerified={() => setScreen('account')}
     />
   );
 }

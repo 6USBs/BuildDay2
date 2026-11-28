@@ -6,19 +6,26 @@ Safe Steps is a Build Day 2 prototype for practising online safety. It is design
 
 ## Demo privacy
 
-All contacts, services, messages and calls are fictional. The site uses prefilled sample contact details and asks learners to make up a practice password. The generated three-word samples are for teaching. The browser sends the practice password to the Python API to set up and verify sign-in. Python holds a keyed digest, a simulated code and an opaque session ID in memory. It removes the digest after sign-in and clears the session after verification, when the learner leaves the journey, or when it expires after 15 minutes. A reload attempts to discard the session too. The app uses no database, analytics or messaging provider.
+All contacts, services, messages and calls are fictional. Trusted contacts, example sign-up details, and learning-check answers stay in browser memory and clear when the tab reloads or closes. Flask checks the codes and made-up passwords for the connected Willow Shop journey. It keeps a keyed password digest and temporary challenge data in memory. The session is discarded when the journey ends and expires after 15 minutes if it is abandoned. The demo uses no database, analytics or messaging provider.
 
 ## Later real-device practice
 
-Keep the scam scenarios inside the simulator. With consent, a future version could send a plainly labelled training verification code to a device the learner controls.
+Keep scam scenarios inside the simulator. For real-device verification, a learner would choose email or text, read what the delivery provider receives, and explicitly request a message marked as a Safe Steps practice code.
 
-- Generate a short-lived, single-use code on the server. Hold a protected verifier and challenge ID for only as long as needed, limit sends and guesses, and invalidate the previous code on resend. Give learners a way to cancel and clear expired challenges automatically.
-- Use the address or number only to hand the verification message to the provider. Discard it from the application after handoff. Keep contact details and codes out of URLs, logs, analytics and backups. Any later scheduled real message would require temporary contact retention until delivery, with cancellation and a clear deletion deadline.
-- Review the provider’s processing, retention, access controls and deletion options before a pilot. Tell learners who receives their contact details and how long each party keeps them. Budget for per-message charges, any sender setup fees and the cost of retries. Keep provider credentials on the server and restrict their access.
+1. Send the contact to the provider over HTTPS. Keep only the provider's challenge ID and expiry in server memory. Keep addresses, phone numbers and codes out of URLs, logs, analytics and backups.
+2. Check the submitted code using the challenge ID. Remove that ID on success, cancellation or expiry. Clear the contact field after sending. If a learner requests a resend after leaving that step, ask them to enter the contact again.
+3. Limit requests and guesses, make codes single-use, and check provider settings for cancellation, retries and retention. Keep provider credentials on the server. Keep scheduled outreach outside the pilot so no queue needs to retain contact details.
+
+Twilio Verify is one candidate. It supports checking by verification ID and lists a 30-day maximum time to live for the destination field in its API documentation. Confirm actual retention for the chosen channel and provider agreement before a trial. Budget for successful verifications and applicable UK delivery fees, including retries. [Verification Check API](https://www.twilio.com/docs/verify/api/verification-check) · [Provider pricing](https://www.twilio.com/en-us/verify/pricing)
 
 ## Community pilot
 
-Test with a small group of learners and volunteer facilitators on their own smartphones. Ask learners to complete the bank journey, recover from a wrong code and explain how they would check a suspicious message. Record where prompts or facilitator help were needed and ask for a simple confidence rating before and after. Include participants who use larger text, screen readers or keyboard navigation. Revise the confusing steps before testing real-device verification.
+Recruit five to eight older learners through a local digital support session. Ask them to use their own device and include people who use enlarged text, keyboard navigation, VoiceOver or TalkBack.
+
+- Open **Practice tips → Try a before-and-after check**. Ask learners to choose an action and rate how sure they are before seeing the teaching examples.
+- Walk through Willow Shop or the voice call. Let the learner finish the task. Record prompts and sticking points such as opening an inbox, copying a code, recovering after a typo and finding a trusted number.
+- Give the second check with a different scenario. Count trusted-route choices made without prompting. Tally confidence separately and keep only anonymous totals with the facilitator. The in-app check stays in the browser tab.
+- Start the accessibility check with keyboard-only navigation, enlarged text, and screen-reader reading order. Verify focus after errors, modal close and every code transition. Check the call transcript with audio off and repeat a journey one-handed on a phone.
 
 ---
 

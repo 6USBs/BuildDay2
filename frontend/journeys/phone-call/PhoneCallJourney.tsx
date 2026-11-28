@@ -2,13 +2,16 @@ import { useState } from 'react';
 import { PracticeButton, Step, type JourneyProps } from '../../practice/Step';
 import { usePracticeSession } from '../../practice/usePracticeSession';
 import { VerificationStep } from '../../practice/VerificationStep';
+import { CallbackCheck } from './CallbackCheck';
 import { details } from './details';
 import { useCallAudio } from './useCallAudio';
 import { CompareContact } from '../../trust/CompareContact';
 import { exampleContacts, unknownCallerNumbers } from '../../trust/contacts';
 
 export function PhoneCallJourney({ busy, setBusy, finish, contacts }: JourneyProps) {
-  const [screen, setScreen] = useState<'enrol' | 'verify' | 'ready' | 'ringing' | 'call'>('enrol');
+  const [screen, setScreen] = useState<'enrol' | 'verify' | 'ready' | 'ringing' | 'call' | 'callback'>(
+    'enrol',
+  );
   const session = usePracticeSession(setBusy);
   const audio = useCallAudio();
   const [contactName, setContactName] = useState('');
@@ -122,6 +125,10 @@ export function PhoneCallJourney({ busy, setBusy, finish, contacts }: JourneyPro
     );
   }
 
+  if (screen === 'callback') {
+    return <CallbackCheck contact={contact} caller={caller} saved={!!saved} finish={finish} />;
+  }
+
   return (
     <Step journey={details.title} number={4} title="An unexpected call">
       <div className="actions">
@@ -150,12 +157,11 @@ export function PhoneCallJourney({ busy, setBusy, finish, contacts }: JourneyPro
       <p>How would you respond?</p>
       <div className="actions">
         <button
-          onClick={() =>
-            finish(
-              5,
-              `Calling ${contact.name} on the number you already know helps you check who called.`,
-            )
-          }
+          type="button"
+          onClick={() => {
+            audio.stop();
+            setScreen('callback');
+          }}
         >
           Hang up and call {contact.name}
         </button>

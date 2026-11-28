@@ -8,7 +8,7 @@ type Props = {
   busy?: boolean;
   contacts: readonly TrustedContact[];
   submitLabel: string;
-  onSubmit: () => void;
+  onSubmit: (password: string) => void;
 };
 
 export function PracticePasswordForm({ busy = false, contacts, submitLabel, onSubmit }: Props) {
@@ -24,7 +24,7 @@ export function PracticePasswordForm({ busy = false, contacts, submitLabel, onSu
           return;
         }
         setError('');
-        onSubmit();
+        onSubmit(password);
       }}
     >
       <PracticePasswordField
