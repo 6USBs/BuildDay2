@@ -3,7 +3,10 @@ import { Step, type JourneyProps } from '../../practice/Step';
 import { PracticePasswordForm } from '../../practice/password/PracticePasswordForm';
 import { usePracticeSession } from '../../practice/usePracticeSession';
 import { VerificationStep } from '../../practice/VerificationStep';
+import { ScenarioCard } from '../../practice/ScenarioCard';
 import { details } from './details';
+
+const sceneImage = new URL('./images/password-reset.svg?no-inline', import.meta.url).href;
 
 export function AccountRecoveryJourney({ busy, setBusy, finish, contacts }: JourneyProps) {
   const [screen, setScreen] = useState<'sign-in' | 'request' | 'verify' | 'password'>('sign-in');
@@ -12,7 +15,9 @@ export function AccountRecoveryJourney({ busy, setBusy, finish, contacts }: Jour
   if (screen === 'sign-in') {
     return (
       <Step journey={details.title} title="Willow Shop sign-in" number={1}>
-        <p>You opened the shop’s own sign-in page. You’ve forgotten your practice password.</p>
+        <ScenarioCard kind="account" image={sceneImage}>
+          <p>You opened the shop’s own sign-in page. You’ve forgotten your practice password.</p>
+        </ScenarioCard>
         <button type="button" onClick={() => setScreen('request')}>
           Forgot password?
         </button>

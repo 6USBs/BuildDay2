@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { PracticeButton, Step, type JourneyProps } from '../../practice/Step';
+import { ScenarioCard } from '../../practice/ScenarioCard';
 import { details } from './details';
+
+const sceneImage = new URL('./images/quiz-card.svg?no-inline', import.meta.url).href;
 
 const questions = [
   { title: 'What’s your favourite season?', example: 'Autumn', private: false },
@@ -47,11 +50,12 @@ export function PersonalityQuizJourney({ finish }: JourneyProps) {
       number={index + 1}
       title={feedback ? 'Think about what you shared' : question.title}
     >
-      <div className="sample">
+      <ScenarioCard kind="quiz" image={sceneImage}>
+        <p>Example answer</p>
         <p>
-          Example answer <strong>{question.example}</strong>
+          <strong>{question.example}</strong>
         </p>
-      </div>
+      </ScenarioCard>
       {feedback ? (
         <>
           <div className="feedback">

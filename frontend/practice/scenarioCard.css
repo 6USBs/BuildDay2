@@ -1,0 +1,60 @@
+.scenario-card {
+  --scene-background: #e5eef9;
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  margin-block: 0 1rem;
+  padding: .65rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: white;
+}
+
+.scenario-card--call,
+.scenario-card--market { --scene-background: #faebbd; }
+.scenario-card--account { --scene-background: #e1efe7; }
+.scenario-card--quiz,
+.scenario-card--settings { --scene-background: #eee5f6; }
+
+.scenario-art {
+  display: grid;
+  place-items: center;
+  min-height: 4rem;
+  overflow: hidden;
+  border-radius: .45rem;
+  background: var(--scene-background);
+}
+
+.scenario-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scenario-copy {
+  min-width: 0;
+  padding: .15rem .25rem;
+  overflow-wrap: anywhere;
+}
+
+.scenario-copy p {
+  margin-block: 0 .4rem;
+}
+
+.scenario-copy p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 32rem) {
+  .scenario-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .5rem;
+  }
+
+  .scenario-art img {
+    width: auto;
+    height: 4rem;
+    max-width: 100%;
+  }
+}

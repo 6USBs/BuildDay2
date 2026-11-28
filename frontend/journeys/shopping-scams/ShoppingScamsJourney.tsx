@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { PracticeButton, Step, type JourneyProps } from '../../practice/Step';
+import { ScenarioCard } from '../../practice/ScenarioCard';
 import { details } from './details';
+
+const sceneImage = new URL('./images/city-bike.svg?no-inline', import.meta.url).href;
 
 export function ShoppingScamsJourney({ finish }: JourneyProps) {
   const [contacted, setContacted] = useState(false);
@@ -8,12 +11,13 @@ export function ShoppingScamsJourney({ finish }: JourneyProps) {
   if (!contacted) {
     return (
       <Step journey={details.title} title="A bike on Willow Market" number={1}>
-        <div className="sample">
+        <ScenarioCard kind="market" image={sceneImage}>
+          <h2>Used city bike</h2>
           <p>
-            <strong>Used city bike · £45</strong>
+            <strong>£45</strong>
           </p>
           <p>Good condition. Collection only.</p>
-        </div>
+        </ScenarioCard>
         <button type="button" onClick={() => setContacted(true)}>
           Read the seller’s reply
         </button>

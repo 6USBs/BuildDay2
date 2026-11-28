@@ -3,10 +3,13 @@ import { PracticeButton, Step, type JourneyProps } from '../../practice/Step';
 import { usePracticeSession } from '../../practice/usePracticeSession';
 import { VerificationStep } from '../../practice/VerificationStep';
 import { CallbackCheck } from './CallbackCheck';
+import { ScenarioCard } from '../../practice/ScenarioCard';
 import { details } from './details';
 import { useCallAudio } from './useCallAudio';
 import { CompareContact } from '../../trust/CompareContact';
 import { exampleContacts, unknownCallerNumbers } from '../../trust/contacts';
+
+const sceneImage = new URL('./images/incoming-call.svg?no-inline', import.meta.url).href;
 
 export function PhoneCallJourney({ busy, setBusy, finish, contacts }: JourneyProps) {
   const [screen, setScreen] = useState<'enrol' | 'verify' | 'ready' | 'ringing' | 'call' | 'callback'>(
@@ -97,11 +100,12 @@ export function PhoneCallJourney({ busy, setBusy, finish, contacts }: JourneyPro
   if (screen === 'ringing') {
     return (
       <Step journey={details.title} number={3} title="Incoming practice call">
-        <div className="sample">
+        <ScenarioCard kind="call" image={sceneImage}>
           <p>
-            <strong>{caller}</strong> · Unknown number
+            <strong>Unknown number</strong>
           </p>
-        </div>
+          <p>{caller}</p>
+        </ScenarioCard>
         <div className="actions">
           <button
             type="button"

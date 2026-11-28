@@ -4,8 +4,11 @@ import { PracticePasswordField } from '../../practice/password/PracticePasswordF
 import { PracticeButton, Step, type JourneyProps } from '../../practice/Step';
 import { usePracticeSession } from '../../practice/usePracticeSession';
 import { VerificationStep } from '../../practice/VerificationStep';
+import { ScenarioCard } from '../../practice/ScenarioCard';
 import { details } from './details';
 import { PasskeyPractice } from './PasskeyPractice';
+
+const sceneImage = new URL('./images/text-message.svg?no-inline', import.meta.url).href;
 
 export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
   const [screen, setScreen] = useState<'start' | 'sign-in' | 'verify' | 'success' | 'unexpected'>(
@@ -137,14 +140,15 @@ export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
       <p>
         <strong>Later that day, you’re making tea. Your phone gets a new text.</strong>
       </p>
-      <div className="sample">
+      <ScenarioCard kind="message" image={sceneImage}>
         <p>
           <strong>Practice text message</strong>
         </p>
+        <p>Your sign-in code</p>
         <p>
-          Your sign-in code is <strong>694217</strong>.
+          <strong className="verification-code">694217</strong>
         </p>
-      </div>
+      </ScenarioCard>
       {!recognised ? (
         <>
           <p>

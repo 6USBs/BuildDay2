@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Step, type JourneyProps } from '../../practice/Step';
+import { ScenarioCard } from '../../practice/ScenarioCard';
 import { details } from './details';
 import './permissions.css';
+
+const sceneImage = new URL('./images/camera.svg?no-inline', import.meta.url).href;
 
 const permissions = [
   { id: 'location', label: 'Location', hint: 'Find where you are.' },
@@ -21,11 +24,13 @@ export function AppPermissionsJourney({ finish }: JourneyProps) {
       title={settings ? 'Change a permission' : 'Take a photo with Willow Photos'}
       number={settings ? 2 : 1}
     >
-      <p>
-        {settings
-          ? 'You’ve finished taking photos. Turn off camera access if it’s on.'
-          : 'The practice app asks for three permissions. Which does it need to take a photo?'}
-      </p>
+      {settings ? (
+        <p>You’ve finished taking photos. Turn off camera access if it’s on.</p>
+      ) : (
+        <ScenarioCard kind="settings" image={sceneImage}>
+          <p>Willow Photos asks for three permissions. Which does it need to take a photo?</p>
+        </ScenarioCard>
+      )}
       <fieldset className="permissions">
         <legend>{settings ? 'Practice settings' : 'Allow access to'}</legend>
         {permissions.map(({ id, label, hint }) => (

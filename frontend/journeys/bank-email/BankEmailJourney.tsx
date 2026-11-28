@@ -2,9 +2,12 @@ import { useState } from 'react';
 import { PracticeButton, Step, type JourneyProps } from '../../practice/Step';
 import { usePracticeSession } from '../../practice/usePracticeSession';
 import { VerificationStep } from '../../practice/VerificationStep';
+import { ScenarioCard } from '../../practice/ScenarioCard';
 import { details } from './details';
 import { CompareContact } from '../../trust/CompareContact';
 import { exampleContacts } from '../../trust/contacts';
+
+const sceneImage = new URL('./images/bank-envelope.svg?no-inline', import.meta.url).href;
 
 const sender = 'alerts@account-check.example.invalid';
 
@@ -86,15 +89,15 @@ export function BankEmailJourney({ busy, setBusy, finish, contacts }: JourneyPro
 
     return (
       <Step journey={details.title} number={4} title="Read the practice email">
-        <div className="sample">
-          <p>
-            <strong>From</strong> · {bank} &lt;{sender}&gt;
-          </p>
+        <ScenarioCard kind="email" image={sceneImage}>
           <p>
             <strong>Subject</strong> · Your account will be locked today
           </p>
+          <p>
+            <strong>From</strong> · {bank} &lt;{sender}&gt;
+          </p>
           <p>We noticed unusual activity. Sign in within 30 minutes to keep using your account.</p>
-        </div>
+        </ScenarioCard>
         {address && (
           <CompareContact
             name={bank}
