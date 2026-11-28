@@ -6,17 +6,22 @@ export class PracticeApiError extends Error {
   }
 }
 
-async function request<T>(path: string, body: object | null, sessionId?: string): Promise<T> {
+async function request<T>(
+  path: string,
+  body: object | null,
+  sessionId?: string,
+  method = body ? "POST" : "DELETE",
+): Promise<T> {
   const headers: Record<string, string> = {};
   if (sessionId) headers["X-Practice-Session"] = sessionId;
   if (body) headers["Content-Type"] = "application/json";
 
   const backendUrl = import.meta.env.PUBLIC_BACKEND_URL || "/api/$PATH$";
   const response = await fetch(backendUrl.replace("$PATH$", path), {
-    method: body ? "POST" : "DELETE",
+    method,
     headers,
     body: body ? JSON.stringify(body) : undefined,
-    keepalive: body === null,
+    keepalive: method === "DELETE",
   });
   if (!response.headers.get("Content-Type")?.includes("application/json")) {
     throw new Error("The practice server is unavailable. Please try again.");
@@ -26,9 +31,16 @@ async function request<T>(path: string, body: object | null, sessionId?: string)
   return data as T;
 }
 
+export type LiveChannel = 'email' | 'sms';
+export type Delivery = { delivery: LiveChannel; destination: string } | { delivery: 'simulated' };
+type DeliveryResult = { delivery: LiveChannel } | { code: string };
+
 export type PracticeAccount = { username: string; password: string };
 
 export const api = {
+  deliveryOptions: () => request<Record<LiveChannel, boolean>>('delivery-options', null, undefined, 'GET'),
+  changeDelivery: (sessionId: string, delivery: Delivery) =>
+    request<DeliveryResult>('delivery', delivery, sessionId),
   beginMfa: () =>
     request<{ sessionId: string; account: PracticeAccount }>('sessions', { journey: 'mfa' }),
   beginVerification: (journey: Extract<Journey, 'bank' | 'phone' | 'signup' | 'recovery'>) =>

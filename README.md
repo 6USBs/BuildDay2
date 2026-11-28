@@ -6,7 +6,7 @@ Safe Steps is a Build Day 2 prototype for practising online safety. It is design
 
 ## Demo privacy
 
-All contacts, services, messages and calls are fictional. Trusted contacts, example sign-up details, and learning-check answers stay in browser memory and clear when the tab reloads or closes. Flask checks simulated codes and made-up passwords for Practice Shop. It keeps a keyed password digest and temporary challenge data in memory so learners can practise signing back in and resetting the same account. The shop session is discarded at checkout, when the learner leaves, or when it expires after 15 minutes. The demo uses no database, analytics or messaging provider.
+All contacts, services, messages and calls are fictional. Trusted contacts, example sign-up details, and learning-check answers stay in browser memory and clear when the tab reloads or closes. Flask checks simulated codes and made-up passwords for Practice Shop. It keeps a keyed password digest and temporary challenge data in memory so learners can practise signing back in and resetting the same account. The shop session is discarded at checkout, when the learner leaves, or when it expires after 15 minutes. The demo uses no database or analytics. Simulated delivery is the default. An optional pilot sends requested training codes via Twilio Verify and SendGrid. See the [pilot setup and retention notes](docs/SETUP.md#opt-in-twilio-verification-pilot).
 
 ## Later real-device practice
 

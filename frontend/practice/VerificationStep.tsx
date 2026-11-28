@@ -8,7 +8,7 @@ type VerificationProps = {
   step: number;
   channel: 'email' | 'text message';
   busy: boolean;
-  session: Pick<ReturnType<typeof usePracticeSession>, 'code' | 'error' | 'expired' | 'resend' | 'verify'>;
+  session: Pick<ReturnType<typeof usePracticeSession>, 'code' | 'error' | 'expired' | 'liveChannel' | 'resend' | 'verify'>;
   onVerified: () => void;
   emailSender?: string;
   emailPurpose?: 'signup' | 'reset';
@@ -16,6 +16,8 @@ type VerificationProps = {
   context?: string;
   keepSession?: boolean;
   onExpired?: () => void;
+  onLiveResend?: () => void;
+  onUseSimulation?: () => void;
 };
 
 export function VerificationStep({
@@ -31,6 +33,8 @@ export function VerificationStep({
   context,
   keepSession = false,
   onExpired,
+  onLiveResend,
+  onUseSimulation,
 }: VerificationProps) {
   const [revision, setRevision] = useState(0);
 
@@ -46,7 +50,9 @@ export function VerificationStep({
       revision={revision}
     >
       {context && <p><strong>{context}</strong></p>}
-      {guided ? (
+      {session.liveChannel ? (
+        <p>Check your own {channel === 'email' ? 'email inbox' : 'text messages'} for the Safe Steps training code.</p>
+      ) : guided ? (
         <p>Open the simulated {channel}. Type its six-digit code below.</p>
       ) : (
         <details className="sample">
@@ -54,8 +60,8 @@ export function VerificationStep({
           <p>Open the practice {channel === 'email' ? 'inbox' : 'text message'} and copy the six digits into the code field.</p>
         </details>
       )}
-      <div key={revision}>
-        {emailSender ? (
+      <div key={`${session.liveChannel ?? 'simulated'}-${revision}`}>
+        {session.liveChannel ? null : emailSender ? (
           <PracticeInbox sender={emailSender} code={session.code} purpose={emailPurpose} />
         ) : (
           <details className="sample">
@@ -75,7 +81,7 @@ export function VerificationStep({
             id="code"
             name="code"
             inputMode="numeric"
-            autoComplete="off"
+            autoComplete={session.liveChannel ? 'one-time-code' : 'off'}
             maxLength={6}
             aria-invalid={!!session.error}
             aria-describedby="error"
@@ -90,13 +96,20 @@ export function VerificationStep({
                 const refresh = () => setRevision((version) => version + 1);
                 if (onExpired && session.expired) {
                   onExpired();
+                } else if (session.liveChannel && onLiveResend) {
+                  onLiveResend();
                 } else {
                   void session.resend(refresh);
                 }
               }}
             >
-              {onExpired && session.expired ? 'Start verification again' : 'Get a new code'}
+              {onExpired && session.expired ? 'Start verification again' : session.liveChannel ? 'Request another code' : 'Get a new code'}
             </button>
+            {session.liveChannel && onUseSimulation && !session.expired && (
+              <button type="button" className="secondary" disabled={busy} onClick={onUseSimulation}>
+                Switch to simulation
+              </button>
+            )}
           </div>
         </form>
       </div>
