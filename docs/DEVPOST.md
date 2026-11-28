@@ -24,18 +24,30 @@ Learners can also shop at a fictional store, create an account, retrieve a simul
 
 We used React, TypeScript, Vite, Python, and Flask. Flask checks practice codes and keeps temporary account state in memory. Trusted contacts and learning-check answers stay in the browser tab. The public demo uses simulated delivery by default. An optional pilot supports explicitly requested codes for approved recipients through Twilio Verify and SendGrid.
 
-## What’s next
+## Challenges we ran into
+
+We wanted the shop, inbox and phone call to feel familiar and remain easy to read on a small screen. We had to decide which details helped learners make a choice and which added clutter. Connecting sign-up, sign-in and recovery also meant keeping the same fictional account available during practice while clearing its temporary data afterwards.
+
+## Accomplishments that we're proud of
+
+We built a complete practice shop journey where learners can create an account, verify it, sign back in and recover access. We also turned “call back on a number you trust” into something learners can actually try. They can compare a recent caller’s number with a saved contact, make a choice and try again after a hint.
+
+## What we learned
+
+While designing the exercises, we found it useful to ask what action a learner should rehearse. For an unexpected code, the useful question is “Did I start this sign-in?” For a suspicious call, it’s “Which number would I use to check?” Completion and confidence are different, so our before-and-after check records the learner’s choice and how sure they felt separately.
+
+## What's next for Secure Step
 
 We’ll start with a small group of older learners in County Durham. We want to see whether they can choose a trusted route in a fresh scenario without prompting, and how confident they feel doing it. Our first-100-user plan is five community hosts reaching 20 learners each. We’d like to test whether a council programme or sponsor will fund workshop delivery while keeping the simulator free for learners.
 
-## Built with
+**Built with**
 
 React, TypeScript, Vite, Python, Flask, GitHub Pages, Twilio Verify, SendGrid
 
-## Try it out
+**Try it out**
 
 [Live demo](https://6usbs.github.io/BuildDay2/) · [GitHub repository](https://github.com/6USBs/BuildDay2)
 
-## Demo video
+**Demo video**
 
 Add the demo recording link here once it’s available.
