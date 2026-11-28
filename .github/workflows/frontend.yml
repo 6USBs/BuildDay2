@@ -40,6 +40,7 @@ jobs:
                   touch dist/.nojekyll
               env:
                   PUBLIC_BACKEND_URL: https://buildday2.tend-to.dev/api/$PATH$
+                  BASE_URL: BuildDay2
 
             - name: Setup Pages
               uses: actions/configure-pages@v6
