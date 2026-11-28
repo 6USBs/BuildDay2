@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { JourneyPicker } from './home/JourneyPicker';
-import { cardTitles, journeyOrder } from './home/journeyOrder';
 import { journeys, type Journey } from './journeys';
 import { JourneyReview } from './practice/JourneyReview';
 import type { TrustedContact } from './trust/contacts';
@@ -32,13 +31,6 @@ export function App() {
   }
 
   const current = journey ? journeys[journey] : null;
-  const next = journeyOrder.find((id) => !completed.has(id));
-
-  function openNext(id: Journey) {
-    launchButton.current = document.querySelector<HTMLButtonElement>(`#journey-option-${id}`);
-    setReview(null);
-    setJourney(id);
-  }
 
   return (
     <>
@@ -69,14 +61,13 @@ export function App() {
         {current && (
           <section id="practice" aria-labelledby="step-title">
             <button type="button" className="secondary" disabled={busy} onClick={leave}>
-              ← All journeys
+              All journeys
             </button>
             {review ? (
               <JourneyReview
                 title={current.title}
                 takeaways={current.takeaways}
                 {...review}
-                next={next ? { title: cardTitles[next], open: () => openNext(next) } : undefined}
                 onLeave={leave}
                 onRestart={() => setReview(null)}
               />

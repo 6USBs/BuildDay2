@@ -71,7 +71,7 @@ The simulator works without Twilio credentials. Live verification is limited to 
 
 For a contact comparison, open **Trusted contacts** and add a fictional example such as Sam or Alder Bank. The list stays in the current tab. The voice-call and urgent-email journeys show the incoming details alongside the practice contact. Answer the practice call from someone claiming to be Sam, hang up, then try choosing the recent-call number before selecting Sam’s saved number to show how the learner can recover.
 
-1. Under **Start here**, choose **Urgent email**. Pick **Guided** or **Independent**.
+1. Under **Everyday practice**, choose **Urgent email**. Pick **Guided** or **Independent**.
 2. Open the statement reminder and the urgent account warning. Expand the warning’s sender and compare it with the trusted contact.
 3. Choose **Open my usual bank app** or **Use a trusted contact** and check for a matching alert.
 4. Explore the email-link branch using the prefilled examples. Try backing out or submitting the examples and then checking with the bank.
@@ -79,4 +79,4 @@ For a contact comparison, open **Trusted contacts** and add a fictional example 
 
 For a pilot session, use **Practice tips → Try a before-and-after check** before and after the journey. Keep the tab open to preserve the learner’s answers during the visit.
 
-The other **Start here** journeys cover a voice call, account creation and a second sign-in check. **Follow-ups** covers account recovery, quiz privacy, shopping scams and app permissions. The **Larger text** control is available throughout.
+The other **Everyday practice** journeys cover a voice call, account creation and a second sign-in check. **More to explore** covers account recovery, quiz privacy, shopping scams and app permissions. The **Larger text** control is available throughout.

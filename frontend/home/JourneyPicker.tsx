@@ -2,10 +2,15 @@ import { useRef } from 'react';
 import { journeys, type Journey } from '../journeys';
 import { JourneyIcon } from './JourneyIcon';
 import { LearningCheck } from './LearningCheck';
-import { cardTitles, categories, journeyOrder } from './journeyOrder';
+import { cardTitles, categories } from './journeyCatalog';
 import { TrustedContactsDialog } from '../trust/TrustedContactsDialog';
 import type { TrustedContact } from '../trust/contacts';
 import './journeyPicker.css';
+
+const callImage = new URL('../journeys/phone-call/images/incoming-call.svg?no-inline', import.meta.url)
+  .href;
+const emailImage = new URL('../journeys/bank-email/images/bank-envelope.svg?no-inline', import.meta.url)
+  .href;
 
 type Props = {
   hidden: boolean;
@@ -17,11 +22,25 @@ type Props = {
 
 export function JourneyPicker({ hidden, completed, contacts, onContactsChange, onStart }: Props) {
   const help = useRef<HTMLDialogElement>(null);
-  const next = journeyOrder.find((id) => !completed.has(id));
 
   return (
     <section className="journey-picker" aria-labelledby="welcome" hidden={hidden}>
-      <h1 id="welcome">Choose a journey</h1>
+      <div className="welcome-hero">
+        <div>
+          <h1 id="welcome">Practise online tasks with confidence.</h1>
+          <p>
+            Secure Step lets you try signing in, shopping online, and checking unexpected calls or
+            emails. Work at your own pace and try again whenever you like.
+          </p>
+          <a className="button" href="#everyday">
+            Explore the journeys
+          </a>
+        </div>
+        <div className="welcome-art" aria-hidden="true">
+          <img className="welcome-art-call" src={callImage} alt="" width="160" height="108" />
+          <img className="welcome-art-email" src={emailImage} alt="" width="160" height="108" />
+        </div>
+      </div>
       <div className="journey-tools">
         <TrustedContactsDialog contacts={contacts} onChange={onContactsChange} />
         <button
@@ -32,53 +51,40 @@ export function JourneyPicker({ hidden, completed, contacts, onContactsChange, o
           Practice tips
         </button>
       </div>
-      {categories.map(({ label, journeys: ids }, index) => (
-        <section className="journey-group" key={label} aria-labelledby={`journey-group-${index}`}>
-          <h2 id={`journey-group-${index}`}>{label}</h2>
-          <ol className="journey-list" role="list" start={journeyOrder.indexOf(ids[0]) + 1}>
-            {ids.map((id) => {
-              const item = journeys[id];
-              const status = completed.has(id) ? 'Done' : id === next ? 'Next' : null;
-              return (
-                <li key={id}>
-                  <button
-                    type="button"
-                    id={`journey-option-${id}`}
-                    className="journey-option"
-                    data-next={status === 'Next' ? true : undefined}
-                    aria-label={cardTitles[id]}
-                    aria-describedby={`journey-description-${id} journey-status-${id}`}
-                    onClick={(event) => onStart(id, event.currentTarget)}
-                  >
-                    <span className="journey-number" aria-hidden="true">
-                      {journeyOrder.indexOf(id) + 1}
+      {categories.map(({ id: group, label, journeys: ids }) => (
+        <section className="journey-group" key={group} aria-labelledby={group}>
+          <h2 id={group} tabIndex={-1}>
+            {label}
+          </h2>
+          <ul className="journey-list" role="list">
+            {ids.map((id) => (
+              <li key={id}>
+                <button
+                  type="button"
+                  id={`journey-option-${id}`}
+                  className="journey-option"
+                  aria-label={cardTitles[id]}
+                  aria-describedby={`journey-description-${id}`}
+                  onClick={(event) => onStart(id, event.currentTarget)}
+                >
+                  <JourneyIcon journey={id} />
+                  <span className="journey-copy">
+                    <strong>{cardTitles[id]}</strong>
+                    <span className="journey-description" id={`journey-description-${id}`}>
+                      {journeys[id].description}
                     </span>
-                    <JourneyIcon journey={id} />
-                    <span className="journey-copy">
-                      <strong>{cardTitles[id]}</strong>
-                      <span className="journey-description" id={`journey-description-${id}`}>
-                        {item.description}
-                      </span>
-                    </span>
-                    <span className="journey-status" id={`journey-status-${id}`}>
-                      {status ?? (
-                        <span className="journey-arrow" aria-hidden="true">
-                          →
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </section>
       ))}
       <dialog ref={help} className="journey-help" aria-labelledby="journey-help-title">
         <h2 id="journey-help-title">Practising with someone?</h2>
         <p>
           <strong>
-            {completed.size} of {journeyOrder.length} journeys finished in this visit.
+            {completed.size} of {Object.keys(journeys).length} journeys finished in this visit.
           </strong>
         </p>
         <ul>
@@ -89,7 +95,10 @@ export function JourneyPicker({ hidden, completed, contacts, onContactsChange, o
         <LearningCheck />
         <details className="sample">
           <summary>What happens to practice data?</summary>
-          <p>Use made-up details. Calls, texts and emails stay inside Secure Step.</p>
+          <p>
+            Use made-up details in the simulator. If live delivery is available, the send screen explains
+            what is shared before you request a code.
+          </p>
           <p>Trusted contacts, progress and check answers clear when you reload or close this tab.</p>
           <p>
             The server checks practice codes and Willow Shop passwords. Temporary practice records expire

@@ -57,7 +57,7 @@ export function DeliveryChoice({
             <label>
               <input type="radio" name="delivery-method" checked={live} onChange={() => setMethod('live')} />
               <span><strong>{email ? 'Use my own email address' : 'Send a code to my phone'}</strong>
-                {enabled ? 'Receive a Safe Steps training code.' : 'Preview real delivery.'}</span>
+                {enabled ? 'Receive a Secure Step training code.' : 'Preview real delivery.'}</span>
             </label>
           )}
         </fieldset>
