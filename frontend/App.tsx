@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { JourneyPicker } from './home/JourneyPicker';
 import { journeys, type Journey } from './journeys';
 import { JourneyReview } from './practice/JourneyReview';
+import { TrustedContactsDialog } from './trust/TrustedContactsDialog';
 import type { TrustedContact } from './trust/contacts';
 
 export function App() {
@@ -9,17 +10,12 @@ export function App() {
   const [review, setReview] = useState<{ step: number; feedback: string } | null>(null);
   const [completed, setCompleted] = useState<ReadonlySet<Journey>>(() => new Set());
   const [contacts, setContacts] = useState<TrustedContact[]>([]);
-  const [large, setLarge] = useState(false);
   const [busy, setBusy] = useState(false);
   const launchButton = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (!journey) launchButton.current?.focus();
   }, [journey]);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('large', large);
-  }, [large]);
 
   function leave() {
     setReview(null);
@@ -42,17 +38,13 @@ export function App() {
           <button type="button" className="brand" disabled={busy} onClick={leave}>
             <span aria-hidden="true">✓</span> Secure Step
           </button>
-          <button type="button" className="secondary" onClick={() => setLarge((enabled) => !enabled)}>
-            {large ? 'Smaller text' : 'Larger text'}
-          </button>
+          <TrustedContactsDialog contacts={contacts} onChange={setContacts} />
         </div>
       </header>
       <main id="main" className="wrap" tabIndex={-1}>
         <JourneyPicker
           hidden={!!journey}
           completed={completed}
-          contacts={contacts}
-          onContactsChange={setContacts}
           onStart={(id, button) => {
             launchButton.current = button;
             setJourney(id);

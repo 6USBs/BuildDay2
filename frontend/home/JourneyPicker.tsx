@@ -3,8 +3,6 @@ import { journeys, type Journey } from '../journeys';
 import { JourneyIcon } from './JourneyIcon';
 import { LearningCheck } from './LearningCheck';
 import { cardTitles, categories } from './journeyCatalog';
-import { TrustedContactsDialog } from '../trust/TrustedContactsDialog';
-import type { TrustedContact } from '../trust/contacts';
 import './journeyPicker.css';
 
 const callImage = new URL('../journeys/phone-call/images/incoming-call.svg?no-inline', import.meta.url)
@@ -15,12 +13,10 @@ const emailImage = new URL('../journeys/bank-email/images/bank-envelope.svg?no-i
 type Props = {
   hidden: boolean;
   completed: ReadonlySet<Journey>;
-  contacts: readonly TrustedContact[];
-  onContactsChange: (contacts: TrustedContact[]) => void;
   onStart: (journey: Journey, button: HTMLButtonElement) => void;
 };
 
-export function JourneyPicker({ hidden, completed, contacts, onContactsChange, onStart }: Props) {
+export function JourneyPicker({ hidden, completed, onStart }: Props) {
   const help = useRef<HTMLDialogElement>(null);
 
   return (
@@ -32,9 +28,6 @@ export function JourneyPicker({ hidden, completed, contacts, onContactsChange, o
             Secure Step lets you try signing in, shopping online, and checking unexpected calls or
             emails. Work at your own pace and try again whenever you like.
           </p>
-          <a className="button" href="#everyday">
-            Explore the journeys
-          </a>
         </div>
         <div className="welcome-art" aria-hidden="true">
           <img className="welcome-art-call" src={callImage} alt="" width="160" height="108" />
@@ -42,7 +35,6 @@ export function JourneyPicker({ hidden, completed, contacts, onContactsChange, o
         </div>
       </div>
       <div className="journey-tools">
-        <TrustedContactsDialog contacts={contacts} onChange={onContactsChange} />
         <button
           type="button"
           className="secondary journey-tool-button"
@@ -53,9 +45,7 @@ export function JourneyPicker({ hidden, completed, contacts, onContactsChange, o
       </div>
       {categories.map(({ id: group, label, journeys: ids }) => (
         <section className="journey-group" key={group} aria-labelledby={group}>
-          <h2 id={group} tabIndex={-1}>
-            {label}
-          </h2>
+          <h2 id={group}>{label}</h2>
           <ul className="journey-list" role="list">
             {ids.map((id) => (
               <li key={id}>

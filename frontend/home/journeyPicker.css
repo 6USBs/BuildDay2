@@ -23,7 +23,7 @@
 
 .welcome-hero p {
   color: var(--muted);
-  margin-bottom: .85rem;
+  margin-bottom: 0;
 }
 
 .welcome-art {
