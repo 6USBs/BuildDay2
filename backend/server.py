@@ -5,6 +5,7 @@ import threading
 from pathlib import Path
 
 from flask import Flask, request, send_from_directory
+from flask_cors import CORS
 
 if __package__:
     from .practice.routes import practice
@@ -15,6 +16,7 @@ else:
 
 DIST = Path(__file__).resolve().parents[1] / "dist"
 app = Flask(__name__, static_folder=None)
+CORS(app)
 app.config["MAX_CONTENT_LENGTH"] = 4096
 app.register_blueprint(practice)
 
