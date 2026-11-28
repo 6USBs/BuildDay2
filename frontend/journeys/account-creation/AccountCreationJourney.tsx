@@ -141,36 +141,14 @@ export function AccountCreationJourney({ busy, setBusy, onLeave, onComplete, con
           </Step>
         );
       case 'email':
-        if (emailChoice) {
-          const live = emailChoice.delivery === 'email';
-          return (
-            <Step journey={journey} number={5} title="Let’s verify your email address" busy={busy} error={session.error}>
-              <div className="sample shop-delivery-card">
-                <div>
-                  <h2>{live ? 'Your email inbox' : 'Practice inbox'}</h2>
-                  <p>{live ? emailChoice.destination : practiceEmail}</p>
-                </div>
-                <button type="button" className="secondary" disabled={busy} onClick={() => {
-                  session.setError('');
-                  setEmailChoice(undefined);
-                }}>Change method</button>
-              </div>
-              {live && <p>Sending the code shares this address with Brevo to deliver the verification code.</p>}
-              <div className="actions">
-                <button type="button" disabled={busy} onClick={() => {
-                  void session.changeDelivery(emailChoice, () => {
-                    setEmailChoice(undefined);
-                    setScreen('verify');
-                  });
-                }}>{live ? 'Send my training code' : 'Send a practice email code'}</button>
-              </div>
-            </Step>
-          );
-        }
         return (
           <DeliveryChoice journey={journey} step={5} channel="email" practiceEmail={practiceEmail}
             busy={busy} error={session.error} retryingLive={session.liveChannel === 'email'}
-            onSend={(delivery) => void session.changeDelivery(delivery, () => setScreen('verify'))} />
+            initialDelivery={emailChoice}
+            onSend={(delivery) => void session.changeDelivery(delivery, () => {
+              setEmailChoice(undefined);
+              setScreen('verify');
+            })} />
         );
       case 'verify':
         return (
