@@ -13,3 +13,25 @@
   margin-bottom: 0;
 }
 .bank-email-prompt { margin-top: .75rem; }
+
+.bank-mail-layout {
+  display: grid;
+  grid-template-columns: minmax(12rem, 2fr) minmax(0, 3fr);
+}
+.bank-mail-layout .bank-inbox-list { border-right: 1px solid #a2b8b2; }
+.bank-inbox-list [aria-current] {
+  background: #d5e9e1;
+  box-shadow: inset .25rem 0 #174b47;
+}
+.bank-mail-back { padding: .75rem .75rem 0; }
+.bank-email-decisions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .6rem;
+  margin-block: .75rem;
+}
+.bank-email-decisions button { text-align: center; padding: .75rem; }
+@media (max-width: 40rem) {
+  .bank-mail-layout { display: block; }
+  .bank-mail-layout .bank-inbox-list { display: none; }
+}

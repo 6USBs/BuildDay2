@@ -56,87 +56,71 @@ export function PersonalityQuizJourney({ finish }: JourneyProps) {
           <h2 id="quiz-post-title" tabIndex={-1} ref={postHeading}>What kind of weekend suits you?</h2>
           <p>Answer a few quick questions to find your weekend style. Compare your picks with friends!</p>
           <p><strong>Practice post.</strong> Use made-up details. Leave a text box blank to skip it.</p>
-          {revealed ? (
-            <section aria-labelledby="quiz-results">
-              <h3 id="quiz-results" tabIndex={-1} ref={resultsHeading}>What your answers could reveal</h3>
-              <p>{sensitiveAnswers.length
-                ? 'Some of the example answers you gave could give away account clues if you posted the real details.'
-                : 'You kept possible account recovery clues out of your answers.'}</p>
-              <ul className="quiz-answer-review">
-                {questions.map(({ id, title, explanation, risk }) => {
-                  const answer = answers[id];
-                  const shared = !!answer?.trim() && (id !== 'season' || answer !== skip);
-                  return (
-                    <li className={risk && shared ? 'quiz-answer-risk' : undefined} key={id}>
-                      <strong>{title}</strong>
-                      {risk && shared && <div><strong>Possible account clue</strong></div>}
-                      <p>{shared ? (risk ? 'You entered an example answer.' : `You chose ${answer}.`)
-                        : 'You skipped this question.'} {explanation}</p>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="sample">
-                <strong>What about passkeys?</strong> Quiz answers can reveal clues about passwords or recovery questions.
-                A passkey uses a saved digital key unlocked with your device’s PIN, fingerprint or face.
-                Knowing a quiz answer won’t let someone use the passkey.
-              </p>
-              <div className="actions">
-                <button type="button" onClick={() => finish(2, sensitiveAnswers.length
-                  ? 'Your example answers showed how a quiz can collect clues about account recovery.'
-                  : 'You kept possible account recovery answers private.')}>Review what you learned</button>
-                <PracticeButton onClick={() => {
-                  setAnswers({});
-                  setRevealed(false);
-                  postHeading.current?.focus();
-                }}>Try different answers</PracticeButton>
-              </div>
-            </section>
-          ) : (
-            <form onSubmit={(event) => {
-              event.preventDefault();
-              setRevealed(true);
-            }}>
-              {questions.map((question) => {
-                const { id, title } = question;
-                if ('options' in question) {
-                  return (
-                    <fieldset className="practice-options" key={id}>
-                      <legend>{title}</legend>
-                      {[...question.options, skip].map((option) => (
-                        <label key={option}>
-                          <input type="radio" name={id} value={option} checked={answers[id] === option}
-                            onChange={() => setAnswers((current) => ({ ...current, [id]: option }))} />
-                          <span>{option}</span>
-                        </label>
-                      ))}
-                    </fieldset>
-                  );
-                }
-
-                const isYear = id === 'birth-year';
-                const fieldId = `quiz-${id}`;
-                return (
-                  <div className="quiz-text-answer" key={id}>
-                    <label htmlFor={fieldId}>{title}</label>
-                    <p id={`${fieldId}-hint`}>Optional. Use a made-up {isYear ? 'four-digit year' : 'name'}, such as {question.example}.</p>
-                    <input
-                      id={fieldId}
-                      type="text"
-                      inputMode={isYear ? 'numeric' : undefined}
-                      pattern={isYear ? '[0-9]{4}' : undefined}
-                      maxLength={isYear ? 4 : 60}
-                      autoComplete="off"
-                      aria-describedby={`${fieldId}-hint`}
-                      value={answers[id] ?? ''}
-                      onChange={(event) => setAnswers((current) => ({ ...current, [id]: event.target.value }))}
-                    />
-                  </div>
-                );
-              })}
-              <button>See what my answers could reveal</button>
-            </form>
+          {revealed && (
+            <h3 id="quiz-results" tabIndex={-1} ref={resultsHeading}>What your answers could reveal</h3>
           )}
+          <form onSubmit={(event) => {
+            event.preventDefault();
+            setRevealed(true);
+          }}>
+            {questions.map((question) => {
+              const { id, title, risk, explanation } = question;
+              const answer = answers[id];
+              const shared = !!answer?.trim() && (id !== 'season' || answer !== skip);
+              const isYear = id === 'birth-year';
+              const fieldId = `quiz-${id}`;
+              return (
+                <fieldset className={`practice-options quiz-question${revealed && shared && risk ? ' quiz-answer-risk' : ''}`} key={id}>
+                  <legend>{title}</legend>
+                  {revealed ? (
+                    <div className="quiz-question-result">
+                      <strong>{!shared ? 'Skipped' : risk ? 'Possible account clue' : 'Little account information'}</strong>
+                      <p>{shared && !risk && `You chose ${answer}. `}{explanation}</p>
+                    </div>
+                  ) : 'options' in question ? (
+                    [...question.options, skip].map((option) => (
+                      <label key={option}>
+                        <input type="radio" name={id} value={option} checked={answer === option}
+                          onChange={() => setAnswers((current) => ({ ...current, [id]: option }))} />
+                        <span>{option}</span>
+                      </label>
+                    ))
+                  ) : (
+                    <div className="quiz-text-answer">
+                      <label htmlFor={fieldId}>Optional · use a made-up {isYear ? 'year' : 'name'}</label>
+                      <input
+                        id={fieldId}
+                        type="text"
+                        inputMode={isYear ? 'numeric' : undefined}
+                        pattern={isYear ? '[0-9]{4}' : undefined}
+                        maxLength={isYear ? 4 : 60}
+                        autoComplete="off"
+                        aria-describedby={`${fieldId}-hint`}
+                        value={answer ?? ''}
+                        onChange={(event) => setAnswers((current) => ({ ...current, [id]: event.target.value }))}
+                      />
+                      <p id={`${fieldId}-hint`}>{isYear ? 'Use four digits. ' : ''}Example: {question.example}</p>
+                    </div>
+                  )}
+                </fieldset>
+              );
+            })}
+            {revealed ? (
+              <>
+                <p className="sample"><strong>What about passkeys?</strong> A passkey uses a digital key unlocked on your device. A quiz answer can give away recovery clues, but it can’t unlock your passkey.</p>
+                <div className="actions">
+                  <button type="button" onClick={() => finish(2, sensitiveAnswers.length
+                    ? 'Your example answers showed how a quiz can collect clues about account recovery.'
+                    : 'You kept possible account recovery answers private.')}>Review what you learned</button>
+                  <PracticeButton onClick={() => {
+                    setAnswers({});
+                    setRevealed(false);
+                    postHeading.current?.focus();
+                  }}>Try different answers</PracticeButton>
+                </div>
+              </>
+            ) : <button>See what my answers could reveal</button>}
+          </form>
         </div>
       </article>
     </Step>
