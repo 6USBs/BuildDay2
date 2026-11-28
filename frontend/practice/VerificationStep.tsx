@@ -30,12 +30,12 @@ export function VerificationStep({
       error={session.error}
       revision={revision}
     >
-      <p>Open the simulated {channel}. Type its six-digit code below.</p>
+      <p>Open the practice {channel} and enter the code.</p>
       <div key={revision}>
         <details className="sample">
           <summary>Open practice {channel}</summary>
           <p>
-            Your practice code is <strong>{session.code}</strong>.
+            <strong className="verification-code">{session.code}</strong>
           </p>
         </details>
         <form

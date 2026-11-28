@@ -21,14 +21,13 @@ export function PasswordJourney({ busy, setBusy, finish }: JourneyProps) {
         error={session.error}
       >
         <p>
-          Make up a practice password or try three random words. Keep your real passwords private. The
-          words generated here are for practice only.
+          Make up a password or try three random words. Use it only for practice.
         </p>
         <form
           onSubmit={(event) => {
             event.preventDefault();
             if (!password.trim()) {
-              session.setError('Enter an example password or try three random words first.');
+              session.setError('Enter a password or try three random words.');
               return;
             }
             void session.createAccount(password, () => {
@@ -79,7 +78,7 @@ export function PasswordJourney({ busy, setBusy, finish }: JourneyProps) {
         busy={busy}
         error={session.error}
       >
-        <p>Type the example password you just made. The account name is filled in for you.</p>
+        <p>Enter the practice password you just made.</p>
         <label htmlFor="username">Practice username</label>
         <input id="username" readOnly value="practice-learner" />
         <form
@@ -128,7 +127,7 @@ export function PasswordJourney({ busy, setBusy, finish }: JourneyProps) {
       onVerified={() =>
         finish(
           4,
-          'You signed in using a password and a second check. If a code arrives when you did not try to sign in, keep it private.',
+          'You signed in with a password and a code. Keep unexpected codes private.',
         )
       }
     />

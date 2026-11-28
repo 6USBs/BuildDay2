@@ -64,8 +64,8 @@ export function passwordFeedback(password: string) {
   const normalised = password.trim().toLowerCase();
   if (!normalised) return 'Type an example to get feedback.';
   if (/password|qwerty|12345|^(.)\1+$/.test(normalised))
-    return 'Easy to guess. Try unrelated words instead of common patterns.';
+    return 'Easy to guess. Try three unrelated words.';
   if (password.length < 12)
-    return 'Short example. Try a longer password made from three unrelated words.';
-  return 'Good length. Choose unrelated words and use a different password for every account.';
+    return 'Too short. Try three unrelated words.';
+  return 'Good length. Use a different password for each account.';
 }

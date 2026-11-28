@@ -13,12 +13,11 @@ export function JourneyPicker({ hidden, onStart }: Props) {
         <div>
           <h1 id="welcome">
             Build your
-            <br />
+            {' '}
             online confidence.
           </h1>
           <p>
-            Try everyday situations at your own pace. Make a choice, see what happens and learn what to
-            do on your own device.
+            Practise everyday online tasks at your own pace.
           </p>
           <a className="button" href="#journeys">
             Choose a journey <span aria-hidden="true">↓</span>
@@ -61,8 +60,7 @@ export function JourneyPicker({ hidden, onStart }: Props) {
       <details className="help">
         <summary>Practising with someone?</summary>
         <p>
-          Let the learner choose and tap each answer. Ask what they noticed and what they would do next
-          time. They can repeat any journey.
+          Let them choose each answer. Ask what they would do next time.
         </p>
       </details>
     </section>

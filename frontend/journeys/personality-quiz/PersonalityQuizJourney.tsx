@@ -8,7 +8,7 @@ export function PersonalityQuizJourney({ finish }: JourneyProps) {
         <p>
           <strong>What kind of explorer are you?</strong>
         </p>
-        <p>What was the name of your first pet? Use the example answer to see what happens.</p>
+        <p>What was the name of your first pet?</p>
       </div>
       <label htmlFor="pet">Example answer</label>
       <input id="pet" readOnly value="Biscuit" />
@@ -18,7 +18,7 @@ export function PersonalityQuizJourney({ finish }: JourneyProps) {
           onClick={() =>
             finish(
               2,
-              'You kept an account recovery clue private. Think about where else you use the information a quiz asks for.',
+              'Skipping keeps your private answer safe.',
             )
           }
         >
@@ -28,7 +28,7 @@ export function PersonalityQuizJourney({ finish }: JourneyProps) {
           onClick={() =>
             finish(
               2,
-              'A public answer about a pet could help someone guess an account recovery answer. This demo kept the example in this tab.',
+              'A scammer could use a pet’s name to guess a password reset answer.',
             )
           }
         >

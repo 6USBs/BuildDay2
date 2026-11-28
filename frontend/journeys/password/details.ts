@@ -2,8 +2,8 @@ export const details = {
   title: 'A stronger password',
   description: 'Try three random words and practise signing in.',
   takeaways: [
-    'Use a different password for each account. Three random words can make a password easier to remember.',
-    'A password manager can generate and store unique passwords for you.',
-    'Multi-factor authentication adds another check after your password. A passkey lets you sign in by unlocking your device with your face, fingerprint or PIN when the service supports it.',
+    'Use three random words and a different password for each account.',
+    'A password manager can remember passwords for you.',
+    'A sign-in code adds a second check. A passkey can use your face, fingerprint or PIN.',
   ],
 };

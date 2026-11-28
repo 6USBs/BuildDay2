@@ -19,7 +19,7 @@ export function BankEmailJourney({ busy, setBusy, finish }: JourneyProps) {
         busy={busy}
         error={session.error}
       >
-        <p>Use the example details below. You will open the message inside this demo.</p>
+        <p>Use the example details below.</p>
         <label htmlFor="bank">Fictional bank</label>
         <select id="bank" value={bank} onChange={(event) => setBank(event.target.value)}>
           <option>Alder Bank</option>
@@ -66,11 +66,7 @@ export function BankEmailJourney({ busy, setBusy, finish }: JourneyProps) {
         number={3}
         title={later ? 'Your practice email is scheduled' : 'Your practice email is ready'}
       >
-        <p>
-          {later
-            ? 'You chose tomorrow at 10:00. In this demo you can move straight to that time.'
-            : 'Open the simulated inbox to read the message.'}
-        </p>
+        {later && <p>Due tomorrow at 10:00.</p>}
         <button type="button" onClick={() => setScreen('email')}>
           {later ? 'Jump to tomorrow' : 'Open inbox'}
         </button>
@@ -96,7 +92,7 @@ export function BankEmailJourney({ busy, setBusy, finish }: JourneyProps) {
             onClick={() =>
               finish(
                 5,
-                'You chose a trusted route to check your account. The message used urgency and came from an unfamiliar domain.',
+                'Your usual app is a safer way to check. The email tried to rush you.',
               )
             }
           >
@@ -116,8 +112,7 @@ export function BankEmailJourney({ busy, setBusy, finish }: JourneyProps) {
         </p>
       </div>
       <p>
-        This pretend page is where the email link leads. Use the example details if you want to see what
-        happens next.
+        This is a pretend sign-in page.
       </p>
       <label htmlFor="example-user">Practice username</label>
       <input id="example-user" readOnly value="practice-learner" />
@@ -128,7 +123,7 @@ export function BankEmailJourney({ busy, setBusy, finish }: JourneyProps) {
           onClick={() =>
             finish(
               6,
-              'You noticed the unusual address before submitting. Open the bank through a trusted route.',
+              'You spotted the unusual address before sharing details.',
             )
           }
         >
@@ -138,7 +133,7 @@ export function BankEmailJourney({ busy, setBusy, finish }: JourneyProps) {
           onClick={() =>
             finish(
               6,
-              'A scammer could capture details submitted to a lookalike page. This demo used fictional details and sent nothing.',
+              'A fake sign-in page can steal your password.',
             )
           }
         >

@@ -20,7 +20,6 @@ export function JourneyReview({ title, step, feedback, takeaways, onLeave, onRes
           <li key={tip}>{tip}</li>
         ))}
       </ul>
-      <p>Before you finish, say one thing you would do next time.</p>
       <div className="actions">
         <button onClick={onLeave}>Choose another journey</button>
         <PracticeButton onClick={onRestart}>Practise again</PracticeButton>
