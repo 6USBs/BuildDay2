@@ -1,4 +1,4 @@
-# Safe Steps setup and demo
+# Secure Steps setup and demo
 
 ## Install dependencies
 
