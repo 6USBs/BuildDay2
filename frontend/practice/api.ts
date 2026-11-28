@@ -1,4 +1,4 @@
-import type { Journey } from '../journeys';
+import type { Journey } from "../journeys";
 
 export class PracticeApiError extends Error {
   constructor(message: string, readonly status: number) {
@@ -8,20 +8,21 @@ export class PracticeApiError extends Error {
 
 async function request<T>(path: string, body: object | null, sessionId?: string): Promise<T> {
   const headers: Record<string, string> = {};
-  if (sessionId) headers['X-Practice-Session'] = sessionId;
-  if (body) headers['Content-Type'] = 'application/json';
+  if (sessionId) headers["X-Practice-Session"] = sessionId;
+  if (body) headers["Content-Type"] = "application/json";
 
-  const response = await fetch(`/api/${path}`, {
-    method: body ? 'POST' : 'DELETE',
+  const backendUrl = import.meta.env.PUBLIC_BACKEND_URL || "/api/$PATH$";
+  const response = await fetch(backendUrl.replace("$PATH$", path), {
+    method: body ? "POST" : "DELETE",
     headers,
     body: body ? JSON.stringify(body) : undefined,
     keepalive: body === null,
   });
-  if (!response.headers.get('Content-Type')?.includes('application/json')) {
-    throw new Error('The practice server is unavailable. Please try again.');
+  if (!response.headers.get("Content-Type")?.includes("application/json")) {
+    throw new Error("The practice server is unavailable. Please try again.");
   }
   const data = await response.json();
-  if (!response.ok) throw new PracticeApiError(data.error ?? 'Please try again.', response.status);
+  if (!response.ok) throw new PracticeApiError(data.error ?? "Please try again.", response.status);
   return data as T;
 }
 
@@ -40,10 +41,10 @@ export const api = {
   shopReset: (sessionId: string, password: string) =>
     request<object>('shop/reset', { password }, sessionId),
   createAccount: (password: string) =>
-    request<{ sessionId: string }>('sessions', { journey: 'password', password }),
+    request<{ sessionId: string }>("sessions", { journey: "password", password }),
   signIn: (sessionId: string, password: string) =>
-    request<{ code: string }>('sign-in', { password }, sessionId),
-  resend: (sessionId: string) => request<{ code: string }>('resend', {}, sessionId),
-  verify: (sessionId: string, code: string) => request<object>('verify', { code }, sessionId),
-  discard: (sessionId: string) => request<object>('session', null, sessionId),
+    request<{ code: string }>("sign-in", { password }, sessionId),
+  resend: (sessionId: string) => request<{ code: string }>("resend", {}, sessionId),
+  verify: (sessionId: string, code: string) => request<object>("verify", { code }, sessionId),
+  discard: (sessionId: string) => request<object>("session", null, sessionId),
 };

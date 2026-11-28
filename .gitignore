@@ -4,3 +4,22 @@ dist/
 __pycache__/
 
 .venv/
+# secrets and personal data
+.env
+cases/
+# generated
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+.DS_Store
+# third-party design references (not ours to redistribute)
+web/reference/
+*.tfvars
+.terraform/
+*.http
+*.tfstate*
+PrivateKey
+/.durhack-update-backups/
+backup/
