@@ -1,4 +1,4 @@
-import type { Journey } from './journeys';
+import type { Journey } from '../journeys';
 
 async function request<T>(path: string, body: object | null, sessionId?: string): Promise<T> {
   const headers: Record<string, string> = {};
