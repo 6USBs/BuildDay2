@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="description" content="Practise everyday online safety with four guided simulations.">
+  <title>Safe Steps | Digital safety practice</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="./"><span aria-hidden="true">✓</span> Safe Steps</a>
+      <button id="text-size" class="secondary" type="button" aria-pressed="false">Larger text</button>
+    </div>
+  </header>
+  <div class="notice"><div class="wrap"><strong>Practice only.</strong> Every account, message and call in this demo is fictional.</div></div>
+  <main id="main" class="wrap" tabindex="-1">
+    <section id="home" aria-labelledby="welcome">
+      <div class="hero">
+        <div>
+          <h1 id="welcome">Build your<br>online confidence.</h1>
+          <p>Try everyday situations at your own pace. Make a choice, see what happens and learn what to do on your own device.</p>
+          <a class="button" href="#journeys">Choose a journey <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="art" aria-hidden="true"><div class="device"><div class="speaker"></div><div class="check">✓</div><div class="lines"></div></div><span class="spark one">✦</span><span class="spark two">✦</span></div>
+      </div>
+      <h2 id="journeys" tabindex="-1">Choose a practice journey</h2>
+      <div class="cards" id="cards"></div>
+      <details class="help"><summary>Practising with someone?</summary><p>Let the learner choose and tap each answer. Ask what they noticed and what they would do next time. They can repeat any journey.</p></details>
+    </section>
+    <section id="practice" aria-labelledby="step-title" hidden>
+      <button id="home-button" type="button" class="secondary">← All journeys</button>
+      <div id="steps" class="panel"></div>
+    </section>
+  </main>
+  <footer class="wrap">Safe Steps · Build Day 2 <span>Practice choices stay in this tab and clear when you leave or reload.</span></footer>
+</body>
+</html>
