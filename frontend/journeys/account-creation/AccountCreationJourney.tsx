@@ -1,0 +1,225 @@
+import { useState, type FormEvent } from 'react';
+import { PasswordCoach } from '../../practice/PasswordCoach';
+import { Step, type JourneyProps } from '../../practice/Step';
+import { usePracticeSession } from '../../practice/usePracticeSession';
+import { VerificationStep } from '../../practice/VerificationStep';
+import { BasketSummary, ProductList } from './PracticeBasket';
+import { EmailChoice } from './EmailChoice';
+import { ShoppingReview } from './ShoppingReview';
+import { details } from './details';
+import './shop.css';
+
+const shopName = 'Practice Shop';
+const practiceEmail = 'jamie@example.invalid';
+
+function Help({ guided, message }: { guided: boolean; message: string }) {
+  return guided ? <p>{message}</p> : (
+    <details className="sample"><summary>Show a hint</summary><p>{message}</p></details>
+  );
+}
+
+export function AccountCreationJourney({ busy, setBusy, onLeave }: JourneyProps) {
+  const [screen, setScreen] = useState<'shop' | 'basket' | 'details' | 'password' | 'email' | 'verify' | 'checkout' | 'success'>('shop');
+  const [guided, setGuided] = useState(true);
+  const [basket, setBasket] = useState<string[]>([]);
+  const [name, setName] = useState('');
+  const [password, setPassword] = useState('');
+  const [basketPreview, setBasketPreview] = useState<typeof screen | null>(null);
+  const session = usePracticeSession(setBusy);
+  const journey = details.title;
+
+  function startVerification(onReady?: () => void) {
+    return session.begin('account-creation', () => {
+      setName('');
+      setPassword('');
+      setScreen('verify');
+      onReady?.();
+    });
+  }
+
+  function submitPassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!password.trim()) {
+      session.setError('Enter an example password or try three random words first.');
+      return;
+    }
+    session.setError('');
+    setPassword('');
+    setScreen('email');
+  }
+
+  function removeProduct(id: string) {
+    setBasket((items) => {
+      const index = items.lastIndexOf(id);
+      return items.filter((_, itemIndex) => itemIndex !== index);
+    });
+  }
+
+  function renderScreen() {
+    switch (screen) {
+      case 'shop':
+        return (
+          <Step journey={journey} number={1} title="Find something you like">
+            <p>Browse our practice products to get started.</p>
+            <p id="account-mode">How would you like to practise?</p>
+            <div className="actions" role="group" aria-labelledby="account-mode">
+              <button type="button" className={guided ? undefined : 'secondary'}
+                aria-pressed={guided} onClick={() => setGuided(true)}>
+                Guided
+              </button>
+              <button type="button" className={guided ? 'secondary' : undefined}
+                aria-pressed={!guided} onClick={() => setGuided(false)}>
+                Independent
+              </button>
+            </div>
+            <Help guided={guided} message="Add a product to your basket, then open the basket to check your items." />
+            <ProductList basket={basket} add={(id) => setBasket((items) => [...items, id])} />
+            <button className="shop-checkout-button" type="button" disabled={!basket.length}
+              onClick={() => setScreen('basket')}>Review basket</button>
+          </Step>
+        );
+      case 'basket':
+        return (
+          <Step journey={journey} number={2} title="Your basket">
+            {basket.length ? (
+              <>
+                <BasketSummary basket={basket} remove={removeProduct} />
+                <Help guided={guided} message="Check your basket, then create a practice account to continue." />
+              </>
+            ) : <p>Your basket is empty.</p>}
+            <div className="actions">
+              {basket.length > 0 && <button onClick={() => setScreen('details')}>Create an account</button>}
+              <button className="secondary" onClick={() => setScreen('shop')}>Continue shopping</button>
+            </div>
+          </Step>
+        );
+      case 'details':
+        return (
+          <Step journey={journey} number={3} title="Enter your practice details" error={session.error}>
+            <p>Use fictional details throughout this practice registration.</p>
+            <Help guided={guided} message="Type the example name below. The practice email is already filled in." />
+            <form onSubmit={(event) => {
+              event.preventDefault();
+              if (!name.trim()) {
+                session.setError('Enter a made-up name, such as Jamie Reed.');
+                return;
+              }
+              session.setError('');
+              setScreen('password');
+            }}>
+              <label htmlFor="practice-name">Practice name (for example, Jamie Reed)</label>
+              <input id="practice-name" value={name} maxLength={80} autoComplete="off"
+                aria-invalid={!!session.error} aria-describedby="error"
+                onChange={(event) => setName(event.target.value)} />
+              <label htmlFor="practice-email">Practice email</label>
+              <input id="practice-email" value={practiceEmail} readOnly />
+              <div className="actions"><button>Continue</button></div>
+            </form>
+          </Step>
+        );
+      case 'password':
+        return (
+          <Step journey={journey} number={4} title="Create a practice password" busy={busy} error={session.error}>
+            <p>Make up a password for this exercise. Keep your real passwords private.</p>
+            {guided ? (
+              <div className="sample shop-password-tips">
+                <h2><span aria-hidden="true">💡</span> Choosing a password</h2>
+                <ul>
+                  <li>Leave out personal details someone could guess, such as your name, birthday or pet’s name.</li>
+                  <li>Try three everyday words you know and can remember. Pick words that are unrelated to each other and avoid familiar phrases.</li>
+                  <li>Use a different password for each account. Reusing one means a leak from one service could put your other accounts at risk.</li>
+                </ul>
+                <p>Try the three-word button, then swap in a familiar, unrelated word and see how the feedback changes.</p>
+              </div>
+            ) : (
+              <Help guided={false} message="Try three unrelated words you can remember. Leave out personal details like birthdays and pet names." />
+            )}
+            <p className="sample"><strong><span aria-hidden="true">💡 </span>Password manager.</strong> A password manager can create and remember a different password for each account.</p>
+            <form onSubmit={submitPassword}>
+              <PasswordCoach password={password} onChange={setPassword} />
+              <div className="actions"><button disabled={busy}>Continue to email verification</button></div>
+            </form>
+          </Step>
+        );
+      case 'email':
+        return (
+          <EmailChoice journey={journey} practiceEmail={practiceEmail} busy={busy} error={session.error}
+            onSend={() => void startVerification()} />
+        );
+      case 'verify':
+        return (
+          <VerificationStep
+            journey={journey}
+            step={6}
+            channel="email"
+            busy={busy}
+            session={session}
+            emailSender={shopName}
+            guided={guided}
+            onNewSession={startVerification}
+            onVerified={() => setScreen('checkout')}
+          />
+        );
+      case 'checkout':
+        return (
+          <Step journey={journey} number={7} title="Practice account created">
+            <p>Your practice email is verified. Review your basket and place the simulated order when you’re ready.</p>
+            <h2>Order summary</h2>
+            <BasketSummary basket={basket} />
+            <button onClick={() => setScreen('success')}>Place practice order</button>
+          </Step>
+        );
+      case 'success':
+        return (
+          <ShoppingReview
+            title={journey}
+            takeaways={details.takeaways}
+            guided={guided}
+            onLeave={onLeave}
+            onReplay={(guidedMode) => {
+              setBasket([]);
+              setGuided(guidedMode);
+              setScreen('shop');
+            }}
+          />
+        );
+    }
+  }
+
+  const previewOpen = basketPreview === screen;
+
+  return (
+    <div className="shop-shell">
+      <p className="shop-notice"><strong>You are practising.</strong> No real purchases will be made.</p>
+      <header className="shop-header">
+        <strong>{shopName}</strong>
+        {screen === 'basket' ? (
+          <span role="status">Basket ({basket.length})</span>
+        ) : screen !== 'success' && (
+          <button
+            type="button"
+            aria-expanded={screen === 'shop' ? undefined : previewOpen}
+            aria-controls={screen === 'shop' ? undefined : 'shop-basket-preview'}
+            onClick={() => {
+              if (screen === 'shop') setScreen('basket');
+              else setBasketPreview(previewOpen ? null : screen);
+            }}
+          >
+            <span aria-hidden="true">🛒</span>
+            <span role="status">Basket ({basket.length})</span>
+          </button>
+        )}
+      </header>
+      <section id="shop-basket-preview" className="shop-basket-preview" hidden={!previewOpen}
+        aria-labelledby="shop-basket-preview-title">
+        {previewOpen && (
+          <>
+            <h2 id="shop-basket-preview-title">Basket</h2>
+            <BasketSummary basket={basket} />
+          </>
+        )}
+      </section>
+      {renderScreen()}
+    </div>
+  );
+}

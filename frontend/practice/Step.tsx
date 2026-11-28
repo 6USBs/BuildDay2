@@ -6,6 +6,7 @@ export type JourneyProps = {
   busy: boolean;
   setBusy: (busy: boolean) => void;
   finish: FinishJourney;
+  onLeave: () => void;
 };
 
 type StepProps = {

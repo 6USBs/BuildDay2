@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { api } from './api';
+import { api, PracticeApiError } from './api';
 
 export function usePracticeSession(setBusy: (busy: boolean) => void) {
   const sessionId = useRef<string | null>(null);
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
+  const [expired, setExpired] = useState(false);
   const pending = useRef(false);
 
   useEffect(() => {
@@ -25,7 +26,9 @@ export function usePracticeSession(setBusy: (busy: boolean) => void) {
     setError('');
     try {
       await action();
+      setExpired(false);
     } catch (failure) {
+      if (failure instanceof PracticeApiError && failure.status === 410) setExpired(true);
       setError(
         failure instanceof TypeError
           ? 'The practice server is unavailable. Please try again.'
@@ -47,23 +50,12 @@ export function usePracticeSession(setBusy: (busy: boolean) => void) {
   return {
     code,
     error,
+    expired,
     setError,
-    begin: (journey: 'bank' | 'phone', onReady: () => void) =>
+    begin: (journey: 'bank' | 'phone' | 'account-creation', onReady: () => void) =>
       run(async () => {
         const result = await api.beginVerification(journey);
         sessionId.current = result.sessionId;
-        setCode(result.code);
-        onReady();
-      }),
-    createAccount: (password: string, onReady: () => void) =>
-      run(async () => {
-        const result = await api.createAccount(password);
-        sessionId.current = result.sessionId;
-        onReady();
-      }),
-    signIn: (password: string, onReady: () => void) =>
-      run(async () => {
-        const result = await api.signIn(currentSession(), password);
         setCode(result.code);
         onReady();
       }),
@@ -80,12 +72,5 @@ export function usePracticeSession(setBusy: (busy: boolean) => void) {
         setCode('');
         onReady();
       }),
-    reset: () => {
-      const id = sessionId.current;
-      sessionId.current = null;
-      setCode('');
-      setError('');
-      if (id) void api.discard(id).catch(() => {});
-    },
   };
 }

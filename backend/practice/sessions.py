@@ -43,7 +43,7 @@ def dispatch(method, path, session_id, body):
     expire_sessions()
     if method == "POST" and path == "/api/sessions":
         journey = body.get("journey")
-        if journey not in ("bank", "phone", "password"):
+        if journey not in ("bank", "phone", "password", "account-creation"):
             raise ApiError(400, "Choose a practice journey.")
         if len(sessions) >= MAX_SESSIONS:
             raise ApiError(503, "The demo is busy. Please try again shortly.")

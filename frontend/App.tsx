@@ -65,6 +65,7 @@ export function App() {
               <current.Component
                 busy={busy}
                 setBusy={setBusy}
+                onLeave={leave}
                 finish={(step, feedback) => setReview({ step, feedback })}
               />
             )}

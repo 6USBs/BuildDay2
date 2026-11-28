@@ -1,5 +1,11 @@
 import type { Journey } from '../journeys';
 
+export class PracticeApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
 async function request<T>(path: string, body: object | null, sessionId?: string): Promise<T> {
   const headers: Record<string, string> = {};
   if (sessionId) headers['X-Practice-Session'] = sessionId;
@@ -15,17 +21,13 @@ async function request<T>(path: string, body: object | null, sessionId?: string)
     throw new Error('The practice server is unavailable. Please try again.');
   }
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error ?? 'Please try again.');
+  if (!response.ok) throw new PracticeApiError(data.error ?? 'Please try again.', response.status);
   return data as T;
 }
 
 export const api = {
-  beginVerification: (journey: Extract<Journey, 'bank' | 'phone'>) =>
+  beginVerification: (journey: Extract<Journey, 'bank' | 'phone' | 'account-creation'>) =>
     request<{ sessionId: string; code: string }>('sessions', { journey }),
-  createAccount: (password: string) =>
-    request<{ sessionId: string }>('sessions', { journey: 'password', password }),
-  signIn: (sessionId: string, password: string) =>
-    request<{ code: string }>('sign-in', { password }, sessionId),
   resend: (sessionId: string) => request<{ code: string }>('resend', {}, sessionId),
   verify: (sessionId: string, code: string) => request<object>('verify', { code }, sessionId),
   discard: (sessionId: string) => request<object>('session', null, sessionId),

@@ -6,7 +6,7 @@ Safe Steps is a Build Day 2 prototype for practising online safety. It is design
 
 ## Demo privacy
 
-All contacts, services, messages and calls are fictional. The site uses prefilled sample contact details and asks learners to make up a practice password. The generated three-word samples are for teaching. The browser sends the practice password to the Python API to set up and verify sign-in. Python holds a keyed digest, a simulated code and an opaque session ID in memory. It removes the digest after sign-in and clears the session after verification, when the learner leaves the journey, or when it expires after 15 minutes. A reload attempts to discard the session too. The app uses no database, analytics or messaging provider.
+All contacts, services, messages and calls are fictional. The site uses prefilled sample contact details and asks learners to make up a practice password. The generated three-word samples are for teaching. In **Account Creation & Password Safety**, the practice name, email address and password stay in the browser. Python holds the simulated code and an opaque session ID in memory and clears the session after verification, when the learner leaves the journey, or when it expires after 15 minutes. A reload attempts to discard the session too. The app uses no database, analytics or messaging provider.
 
 ## Later real-device practice
 
