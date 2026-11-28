@@ -6,7 +6,7 @@ Safe Steps is a Build Day 2 prototype for practising online safety. It is design
 
 ## Demo privacy
 
-All contacts, services, messages and calls are fictional. Trusted contacts, example sign-up details, and learning-check answers stay in browser memory and clear when the tab reloads or closes. Flask checks the codes and made-up passwords for the connected Willow Shop journey. It keeps a keyed password digest and temporary challenge data in memory. The session is discarded when the journey ends and expires after 15 minutes if it is abandoned. The demo uses no database, analytics or messaging provider.
+All contacts, services, messages and calls are fictional. Trusted contacts, example sign-up details, and learning-check answers stay in browser memory and clear when the tab reloads or closes. Flask checks simulated codes and made-up passwords for Practice Shop. It keeps a keyed password digest and temporary challenge data in memory so learners can practise signing back in and resetting the same account. The shop session is discarded at checkout, when the learner leaves, or when it expires after 15 minutes. The demo uses no database, analytics or messaging provider.
 
 ## Later real-device practice
 
@@ -23,7 +23,7 @@ Twilio Verify is one candidate. It supports checking by verification ID and list
 Recruit five to eight older learners through a local digital support session. Ask them to use their own device and include people who use enlarged text, keyboard navigation, VoiceOver or TalkBack.
 
 - Open **Practice tips → Try a before-and-after check**. Ask learners to choose an action and rate how sure they are before seeing the teaching examples.
-- Walk through Willow Shop or the voice call. Let the learner finish the task. Record prompts and sticking points such as opening an inbox, copying a code, recovering after a typo and finding a trusted number.
+- Walk through Practice Shop or the voice call. Let the learner finish the task. Record prompts and sticking points such as opening an inbox, copying a code, recovering after a typo and finding a trusted number.
 - Give the second check with a different scenario. Count trusted-route choices made without prompting. Tally confidence separately and keep only anonymous totals with the facilitator. The in-app check stays in the browser tab.
 - Start the accessibility check with keyboard-only navigation, enlarged text, and screen-reader reading order. Verify focus after errors, modal close and every code transition. Check the call transcript with audio off and repeat a journey one-handed on a phone.
 

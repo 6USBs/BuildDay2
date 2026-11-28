@@ -143,7 +143,7 @@ def dispatch(method, path, session_id, body):
     if session["journey"] == "shop":
         return shop_action(path, session_id, session, body)
     if path in shop_paths:
-        raise ApiError(409, "Open a Willow Shop practice account first.")
+        raise ApiError(409, "Open a Practice Shop practice account first.")
 
     expected_stage = "signin" if path == "/api/sign-in" else "verify"
     if session["stage"] != expected_stage:

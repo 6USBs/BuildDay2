@@ -1,12 +1,18 @@
 import type { Journey } from "../journeys";
 
+export class PracticeApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
 async function request<T>(path: string, body: object | null, sessionId?: string): Promise<T> {
   const headers: Record<string, string> = {};
   if (sessionId) headers["X-Practice-Session"] = sessionId;
   if (body) headers["Content-Type"] = "application/json";
 
-  const PUBLIC_BACKEND_URL = (import.meta.env.PUBLIC_BACKEND_URL as string) || `/api/$PATH$:3000`;
-  const response = await fetch(PUBLIC_BACKEND_URL.replace("$PATH$", path), {
+  const backendUrl = import.meta.env.PUBLIC_BACKEND_URL || "/api/$PATH$";
+  const response = await fetch(backendUrl.replace("$PATH$", path), {
     method: body ? "POST" : "DELETE",
     headers,
     body: body ? JSON.stringify(body) : undefined,
@@ -16,7 +22,7 @@ async function request<T>(path: string, body: object | null, sessionId?: string)
     throw new Error("The practice server is unavailable. Please try again.");
   }
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error ?? "Please try again.");
+  if (!response.ok) throw new PracticeApiError(data.error ?? "Please try again.", response.status);
   return data as T;
 }
 

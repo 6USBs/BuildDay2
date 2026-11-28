@@ -8,6 +8,8 @@ export type JourneyProps = {
   busy: boolean;
   setBusy: (busy: boolean) => void;
   finish: FinishJourney;
+  onLeave: () => void;
+  onComplete: () => void;
 };
 
 type StepProps = {

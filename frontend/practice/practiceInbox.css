@@ -1,0 +1,72 @@
+.practice-inbox {
+  margin-block: 1rem;
+  border: 1px solid #a2b8b2;
+  border-radius: .8rem;
+  overflow: hidden;
+  background: #fff;
+}
+.practice-inbox-header,
+.practice-email-row {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .75rem;
+}
+.practice-inbox-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  background: #174b47;
+  color: white;
+}
+.practice-inbox-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.practice-email-row {
+  min-height: 44px;
+  background: #eef5f2;
+}
+.practice-email-row::after {
+  content: '';
+  width: .5rem;
+  height: .5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  margin: 0 .2rem .25rem;
+}
+.practice-inbox details[open] .practice-email-row::after { transform: rotate(225deg); }
+.practice-email-row:focus-visible { outline-offset: -4px; }
+.practice-email-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #d5e9e1;
+  color: #174b47;
+}
+.practice-email-subject {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.practice-email-subject span,
+.practice-email-time { font-weight: normal; color: var(--muted); }
+.practice-email-time { font-size: .85rem; }
+.practice-email-body {
+  padding: 1rem;
+  border-top: 1px solid #a2b8b2;
+}
+.practice-email-body p:last-child { margin-bottom: 0; }
+.practice-email-code {
+  display: inline-block;
+  padding: .35rem .6rem;
+  border-radius: .4rem;
+  background: #eef5f2;
+  color: #174b47;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .15em;
+}

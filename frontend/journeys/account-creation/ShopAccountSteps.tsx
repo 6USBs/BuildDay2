@@ -6,14 +6,17 @@ import { VerificationStep } from '../../practice/VerificationStep';
 import type { usePracticeSession } from '../../practice/usePracticeSession';
 import { details } from './details';
 
-type Props = Pick<JourneyProps, 'busy' | 'finish' | 'contacts'> & {
+type Props = Pick<JourneyProps, 'busy' | 'contacts'> & {
+  onExpired: () => void;
+  onDone: (feedback: string) => void;
+  guided: boolean;
   session: ReturnType<typeof usePracticeSession>;
 };
 
-export function ShopAccountSteps({ busy, finish, contacts, session }: Props) {
+export function ShopAccountSteps({ busy, contacts, session, onExpired, onDone, guided }: Props) {
   const [screen, setScreen] = useState<
-    'created' | 'signin' | 'sms' | 'signed-in' | 'recovery' | 'reset-code' | 'new-password'
-  >('created');
+    'signin' | 'sms' | 'signed-in' | 'recovery' | 'reset-code' | 'new-password'
+  >('signin');
   const [password, setPassword] = useState('');
 
   function requestReset() {
@@ -23,20 +26,11 @@ export function ShopAccountSteps({ busy, finish, contacts, session }: Props) {
     });
   }
 
-  if (screen === 'created') {
+  if (session.expired && screen !== 'sms' && screen !== 'reset-code') {
     return (
-      <Step journey={details.title} number={4} title="You created your practice account">
-        <p>Your email is confirmed. Try signing back in to Willow Shop.</p>
-        <div className="actions">
-          <button type="button" onClick={() => setScreen('signin')}>
-            Sign back in
-          </button>
-          <PracticeButton
-            onClick={() => finish(5, 'You signed up at Willow Shop and confirmed the practice email.')}
-          >
-            Finish for now
-          </PracticeButton>
-        </div>
+      <Step journey={details.title} number={8} title="Your practice account expired">
+        <p>Choose a new practice password and verify the email again. Your basket is still here.</p>
+        <button type="button" onClick={onExpired}>Restart account setup</button>
       </Step>
     );
   }
@@ -45,8 +39,8 @@ export function ShopAccountSteps({ busy, finish, contacts, session }: Props) {
     return (
       <Step
         journey={details.title}
-        number={5}
-        title="Willow Shop sign-in"
+        number={8}
+        title="Practice Shop sign-in"
         busy={busy}
         error={session.error}
       >
@@ -84,15 +78,19 @@ export function ShopAccountSteps({ busy, finish, contacts, session }: Props) {
     return (
       <VerificationStep
         journey={details.title}
-        step={resetting ? 9 : 6}
+        step={resetting ? 12 : 9}
         channel={resetting ? 'email' : 'text message'}
+        guided={guided}
+        emailSender={resetting ? 'Practice Shop' : undefined}
+        emailPurpose={resetting ? 'reset' : undefined}
         busy={busy}
         session={session}
         keepSession
+        onExpired={onExpired}
         context={
           resetting
-            ? 'You asked Willow Shop for this reset.'
-            : 'You started this sign-in at Willow Shop.'
+            ? 'You asked Practice Shop for this reset.'
+            : 'You started this sign-in at Practice Shop.'
         }
         onVerified={() => setScreen(resetting ? 'new-password' : 'signed-in')}
       />
@@ -103,8 +101,8 @@ export function ShopAccountSteps({ busy, finish, contacts, session }: Props) {
     return (
       <Step
         journey={details.title}
-        number={7}
-        title="You’re back in Willow Shop"
+        number={10}
+        title="You’re back in Practice Shop"
         busy={busy}
         error={session.error}
       >
@@ -116,9 +114,9 @@ export function ShopAccountSteps({ busy, finish, contacts, session }: Props) {
             Open the sign-in page
           </button>
           <PracticeButton
-            onClick={() => finish(8, 'You created an account and signed back in with a second check.')}
+            onClick={() => onDone('You created an account and signed back in with a second check.')}
           >
-            Finish for now
+            Return to checkout
           </PracticeButton>
         </div>
       </Step>
@@ -129,8 +127,8 @@ export function ShopAccountSteps({ busy, finish, contacts, session }: Props) {
     return (
       <Step
         journey={details.title}
-        number={8}
-        title="Willow Shop sign-in"
+        number={11}
+        title="Practice Shop sign-in"
         busy={busy}
         error={session.error}
       >
@@ -145,19 +143,19 @@ export function ShopAccountSteps({ busy, finish, contacts, session }: Props) {
   return (
     <Step
       journey={details.title}
-      number={10}
+      number={13}
       title="Choose a new practice password"
       busy={busy}
       error={session.error}
     >
-      <p>Make up a new password for the same Willow Shop account.</p>
+      <p>Make up a new password for the same Practice Shop account.</p>
       <PracticePasswordForm
         contacts={contacts}
         busy={busy}
         submitLabel="Reset password"
         onSubmit={(newPassword) =>
           void session.shopReset(newPassword, () =>
-            finish(11, 'You reset the same practice account through Willow Shop’s own sign-in page.'),
+            onDone('You reset the same practice account through Practice Shop’s own sign-in page.'),
           )
         }
       />

@@ -27,6 +27,10 @@ export function App() {
     setJourney(null);
   }
 
+  function completeJourney() {
+    if (journey) setCompleted((previous) => new Set([...previous, journey]));
+  }
+
   const current = journey ? journeys[journey] : null;
   const next = journeyOrder.find((id) => !completed.has(id));
 
@@ -81,9 +85,11 @@ export function App() {
                 contacts={contacts}
                 busy={busy}
                 setBusy={setBusy}
+                onLeave={leave}
+                onComplete={completeJourney}
                 finish={(step, feedback) => {
                   setReview({ step, feedback });
-                  if (journey) setCompleted((previous) => new Set([...previous, journey]));
+                  completeJourney();
                 }}
               />
             )}
