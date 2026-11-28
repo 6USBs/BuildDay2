@@ -53,7 +53,12 @@ export function VerificationStep({
     >
       {context && <p><strong>{context}</strong></p>}
       {session.liveChannel ? (
-        <p>Check your own {channel === 'email' ? 'email inbox' : 'text messages'} for the Secure Step training code.</p>
+        channel === 'email' ? (
+          <div className="sample">
+            <p><strong>Check your email inbox</strong></p>
+            <p>Open the message titled “Your Secure Step training code” and enter its six digits here. Check your junk folder if it hasn’t arrived.</p>
+          </div>
+        ) : <p>Check your own text messages for the Secure Step training code.</p>
       ) : guided ? (
         <p>{renderPracticeMessage
           ? 'Read the practice message and enter its six-digit code on this sign-in screen.'

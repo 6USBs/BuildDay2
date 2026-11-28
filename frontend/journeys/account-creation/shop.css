@@ -97,14 +97,6 @@
   font-weight: 700;
 }
 .shop-stage-number { display: none; }
-.shop-delivery-card {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: .75rem;
-}
-.shop-delivery-card h2 { margin-bottom: .35rem; }
 .shop-password-tips { margin-top: 1rem; }
 @media (max-width: 36rem) {
   .shop-stages li:not([aria-current]) { display: none; }
