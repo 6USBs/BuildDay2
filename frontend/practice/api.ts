@@ -5,8 +5,8 @@ async function request<T>(path: string, body: object | null, sessionId?: string)
   if (sessionId) headers["X-Practice-Session"] = sessionId;
   if (body) headers["Content-Type"] = "application/json";
 
-  const API_ENDPOINT = (import.meta.env.API_ENDPOINT as string) || `/api/$PATH$:3000`;
-  const response = await fetch(API_ENDPOINT.replace("$PATH$", path), {
+  const PUBLIC_BACKEND_URL = (import.meta.env.PUBLIC_BACKEND_URL as string) || `/api/$PATH$:3000`;
+  const response = await fetch(PUBLIC_BACKEND_URL.replace("$PATH$", path), {
     method: body ? "POST" : "DELETE",
     headers,
     body: body ? JSON.stringify(body) : undefined,
