@@ -7,12 +7,11 @@ type Props = {
   feedback: string;
   takeaways: string[];
   reflection?: { practice: string; question: string; prompt: string };
-  next?: { title: string; open: () => void };
   onLeave: () => void;
   onRestart: () => void;
 };
 
-export function JourneyReview({ title, step, feedback, takeaways, reflection, next, onLeave, onRestart }: Props) {
+export function JourneyReview({ title, step, feedback, takeaways, reflection, onLeave, onRestart }: Props) {
   return (
     <Step journey={title} number={step} title={reflection ? 'Well done!' : 'What to remember'}>
       <div className="feedback">
@@ -33,18 +32,9 @@ export function JourneyReview({ title, step, feedback, takeaways, reflection, ne
         </>
       )}
       <div className="actions">
-        {next ? (
-          <>
-            <button type="button" onClick={next.open}>
-              Next: {next.title}
-            </button>
-            <PracticeButton onClick={onLeave}>Choose another journey</PracticeButton>
-          </>
-        ) : (
-          <button type="button" onClick={onLeave}>
-            Choose another journey
-          </button>
-        )}
+        <button type="button" onClick={onLeave}>
+          Choose another journey
+        </button>
         <PracticeButton onClick={onRestart}>Practise again</PracticeButton>
       </div>
     </Step>

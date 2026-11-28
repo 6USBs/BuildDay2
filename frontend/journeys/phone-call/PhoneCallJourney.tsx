@@ -7,7 +7,7 @@ import { ScenarioCard } from '../../practice/ScenarioCard';
 import { details } from './details';
 import { useCallAudio } from './useCallAudio';
 import { CompareContact } from '../../trust/CompareContact';
-import { exampleContacts, unknownCallerNumbers } from '../../trust/contacts';
+import { exampleContacts, unknownCallerNumbers, type TrustedContact } from '../../trust/contacts';
 
 const sceneImage = new URL('./images/incoming-call.svg?no-inline', import.meta.url).href;
 
@@ -18,9 +18,13 @@ export function PhoneCallJourney({ busy, setBusy, finish, contacts }: JourneyPro
   const session = usePracticeSession(setBusy);
   const audio = useCallAudio();
   const [contactName, setContactName] = useState('');
+  const [callContact, setCallContact] = useState<{ contact: TrustedContact; saved: boolean } | null>(
+    null,
+  );
   const phoneContacts = contacts.filter((contact) => contact.phone);
   const saved = phoneContacts.find((contact) => contact.name === contactName);
-  const contact = saved ?? exampleContacts[0];
+  const contact = callContact?.contact ?? saved ?? exampleContacts[0];
+  const isSavedContact = callContact?.saved ?? !!saved;
   const caller =
     contact.phone === unknownCallerNumbers[0] ? unknownCallerNumbers[1] : unknownCallerNumbers[0];
   const message = `Hi, it’s ${contact.name}. My phone broke. I need your help now. What’s your postcode? Can you read me the code you just got?`;
@@ -86,6 +90,7 @@ export function PhoneCallJourney({ busy, setBusy, finish, contacts }: JourneyPro
           <button
             type="button"
             onClick={() => {
+              setCallContact({ contact, saved: !!saved });
               audio.ring();
               setScreen('ringing');
             }}
@@ -130,7 +135,7 @@ export function PhoneCallJourney({ busy, setBusy, finish, contacts }: JourneyPro
   }
 
   if (screen === 'callback') {
-    return <CallbackCheck contact={contact} caller={caller} saved={!!saved} finish={finish} />;
+    return <CallbackCheck contact={contact} caller={caller} saved={isSavedContact} finish={finish} />;
   }
 
   return (
@@ -153,7 +158,7 @@ export function PhoneCallJourney({ busy, setBusy, finish, contacts }: JourneyPro
       </div>
       <CompareContact
         name={contact.name}
-        source={saved ? 'Saved contact' : 'Example contact'}
+        source={isSavedContact ? 'Saved contact' : 'Example contact'}
         incoming={caller}
         saved={contact.phone}
         channel="phone"

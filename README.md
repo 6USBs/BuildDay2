@@ -1,6 +1,8 @@
-# Safe Steps
+# Secure Step
 
-Safe Steps is a Build Day 2 prototype for practising online safety. It is designed for learners to use on a phone or computer, independently or with a facilitator.
+**Practise online tasks with confidence.**
+
+Secure Step is a Build Day 2 prototype for practising online safety. It is designed for learners to use on a phone or computer, independently or with a facilitator.
 
 [Setup and run instructions for Flask and React](docs/SETUP.md), including a demo walkthrough.
 
@@ -10,7 +12,7 @@ All contacts, services, messages and calls are fictional. Trusted contacts, exam
 
 ## Later real-device practice
 
-Keep scam scenarios inside the simulator. For real-device verification, a learner would choose email or text, read what the delivery provider receives, and explicitly request a message marked as a Safe Steps practice code.
+Keep scam scenarios inside the simulator. For real-device verification, a learner would choose email or text, read what the delivery provider receives, and explicitly request a message marked as a Secure Step practice code.
 
 1. Send the contact to the provider over HTTPS. Keep only the provider's challenge ID and expiry in server memory. Keep addresses, phone numbers and codes out of URLs, logs, analytics and backups.
 2. Check the submitted code using the challenge ID. Remove that ID on success, cancellation or expiry. Clear the contact field after sending. If a learner requests a resend after leaving that step, ask them to enter the contact again.

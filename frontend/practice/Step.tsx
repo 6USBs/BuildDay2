@@ -39,9 +39,7 @@ export function Step({
 
   return (
     <div className="panel" aria-busy={busy}>
-      <p className="progress">
-        Practice · {journey} · Step {number}
-      </p>
+      <p className="progress">Practice · {journey}</p>
       <h1 id="step-title" tabIndex={-1} ref={heading}>
         {title}
       </h1>

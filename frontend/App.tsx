@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { JourneyPicker } from './home/JourneyPicker';
-import { cardTitles, journeyOrder } from './home/journeyOrder';
 import { journeys, type Journey } from './journeys';
 import { JourneyReview } from './practice/JourneyReview';
+import { TrustedContactsDialog } from './trust/TrustedContactsDialog';
 import type { TrustedContact } from './trust/contacts';
 
 export function App() {
@@ -10,17 +10,12 @@ export function App() {
   const [review, setReview] = useState<{ step: number; feedback: string } | null>(null);
   const [completed, setCompleted] = useState<ReadonlySet<Journey>>(() => new Set());
   const [contacts, setContacts] = useState<TrustedContact[]>([]);
-  const [large, setLarge] = useState(false);
   const [busy, setBusy] = useState(false);
   const launchButton = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (!journey) launchButton.current?.focus();
   }, [journey]);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('large', large);
-  }, [large]);
 
   function leave() {
     setReview(null);
@@ -32,13 +27,6 @@ export function App() {
   }
 
   const current = journey ? journeys[journey] : null;
-  const next = journeyOrder.find((id) => !completed.has(id));
-
-  function openNext(id: Journey) {
-    launchButton.current = document.querySelector<HTMLButtonElement>(`#journey-option-${id}`);
-    setReview(null);
-    setJourney(id);
-  }
 
   return (
     <>
@@ -48,19 +36,15 @@ export function App() {
       <header className="top">
         <div className="wrap bar">
           <button type="button" className="brand" disabled={busy} onClick={leave}>
-            <span aria-hidden="true">✓</span> Safe Steps
+            <span aria-hidden="true">✓</span> Secure Step
           </button>
-          <button type="button" className="secondary" onClick={() => setLarge((enabled) => !enabled)}>
-            {large ? 'Smaller text' : 'Larger text'}
-          </button>
+          <TrustedContactsDialog contacts={contacts} onChange={setContacts} />
         </div>
       </header>
       <main id="main" className="wrap" tabIndex={-1}>
         <JourneyPicker
           hidden={!!journey}
           completed={completed}
-          contacts={contacts}
-          onContactsChange={setContacts}
           onStart={(id, button) => {
             launchButton.current = button;
             setJourney(id);
@@ -69,7 +53,7 @@ export function App() {
         {current && (
           <section id="practice" aria-labelledby="step-title">
             <button type="button" className="secondary" disabled={busy} onClick={leave}>
-              ← All journeys
+              All journeys
             </button>
             {review ? (
               <JourneyReview
@@ -77,7 +61,6 @@ export function App() {
                 takeaways={current.takeaways}
                 reflection={journey === 'bank' || journey === 'quiz' ? journeys[journey].reflection : undefined}
                 {...review}
-                next={next ? { title: cardTitles[next], open: () => openNext(next) } : undefined}
                 onLeave={leave}
                 onRestart={() => setReview(null)}
               />

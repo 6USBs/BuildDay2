@@ -25,7 +25,7 @@ export function TrustedContactsDialog({ contacts, onChange }: Props) {
     <>
       <button
         type="button"
-        className="journey-tool-button trusted-trigger"
+        className="trusted-trigger"
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
       >
