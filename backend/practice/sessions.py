@@ -2,9 +2,13 @@
 
 import hashlib
 import hmac
+import re
 import secrets
 import threading
 import time
+from collections import deque
+
+from . import twilio_verify
 
 SESSION_SECONDS = 15 * 60
 MAX_SESSIONS = 500
@@ -18,6 +22,12 @@ MFA_PRACTICE_WORDS = (
 PASSWORD_KEY = secrets.token_bytes(32)
 sessions = {}
 session_lock = threading.Lock()
+LIVE_WINDOW = 10 * 60
+LIVE_SEND_COOLDOWN = 30
+MAX_LIVE_SENDS = 3
+MAX_PILOT_SENDS = 30
+live_recipients = {}
+live_sends = deque()
 
 
 class ApiError(Exception):
@@ -31,6 +41,7 @@ def password_digest(session_id, password):
 
 
 def new_code(session):
+    session.pop("live_sid", None)
     previous = session.get("code")
     code = str(100000 + secrets.randbelow(900000))
     while code == previous:
@@ -99,8 +110,103 @@ def shop_code(session, stage):
     return result
 
 
+def provider_request(session_id, session, action):
+    # The session is reserved while the network call runs. Other sessions can
+    # continue, and a discarded session cannot be restored by a late result.
+    session["delivery_pending"] = True
+    session_lock.release()
+    try:
+        result = action()
+    except twilio_verify.VerifyExpired:
+        raise ApiError(409, "This live code expired. Request it again or switch to simulation.") from None
+    except twilio_verify.VerifyLimited:
+        raise ApiError(429, "Please wait before trying again, or switch to simulation.") from None
+    except twilio_verify.VerifyUnavailable:
+        raise ApiError(503, "Live delivery is temporarily unavailable. You can continue with simulation.") from None
+    finally:
+        session_lock.acquire()
+        session.pop("delivery_pending", None)
+    if sessions.get(session_id) is not session or session["expires"] <= time.monotonic():
+        raise ApiError(410, "This practice session expired. Restart the journey.")
+    return result
+
+
+def change_delivery(session_id, session, body):
+    stage = session["stage"]
+    if session["journey"] == "shop" and stage == "signup_code":
+        channel = "email"
+    elif session["journey"] == "mfa" and stage == "verify":
+        channel = "sms"
+    else:
+        raise ApiError(409, "Delivery can only be changed during a supported verification step.")
+
+    if body.get("delivery") == "simulated":
+        return 200, shop_code(session, stage)
+    if body.get("delivery") != channel:
+        raise ApiError(400, "Choose a practice delivery method.")
+
+    allowed = twilio_verify.pilot_destinations(channel)
+    if not allowed:
+        raise ApiError(403, "Live delivery is unavailable. Choose the simulated option.")
+    destination = body.get("destination")
+    if not isinstance(destination, str) or len(destination) > 254:
+        raise ApiError(400, "Enter a valid email address or phone number.")
+    destination = destination.strip().lower()
+    pattern = r"[^@\s]+@[^@\s]+\.[^@\s]+" if channel == "email" else r"\+[1-9][0-9]{6,14}"
+    if not re.fullmatch(pattern, destination):
+        raise ApiError(400, "Enter a valid email address or a phone number with its country code.")
+    if destination not in allowed:
+        raise ApiError(403, "This destination isn’t enabled for the pilot. Choose the simulated option.")
+
+    now = time.monotonic()
+    recipient = hmac.digest(PASSWORD_KEY, f"{channel}:{destination}".encode(), hashlib.sha256)
+    for key, (_, last, _) in list(live_recipients.items()):
+        if now - last >= LIVE_WINDOW:
+            del live_recipients[key]
+    while live_sends and now - live_sends[0] >= LIVE_WINDOW:
+        live_sends.popleft()
+    owner, last, sends = live_recipients.get(recipient, (session_id, float("-inf"), 0))
+    if session.get("live_recipient", recipient) != recipient:
+        raise ApiError(400, "Use the same destination for this practice session or switch to simulation.")
+    if (
+        owner != session_id
+        or now - last < LIVE_SEND_COOLDOWN
+        or sends >= MAX_LIVE_SENDS
+        or len(live_sends) >= MAX_PILOT_SENDS
+    ):
+        raise ApiError(429, "Please wait before requesting another live code, or switch to simulation.")
+    live_recipients[recipient] = (session_id, now, sends + 1)
+    live_sends.append(now)
+    session["live_recipient"] = recipient
+    sid = provider_request(session_id, session, lambda: twilio_verify.send(channel, destination))
+    session.pop("code", None)
+    session["live_sid"] = sid
+    return 200, {"delivery": channel}
+
+
+def verify_live(session_id, session, body):
+    code = body.get("code")
+    if not isinstance(code, str) or not re.fullmatch(r"[0-9]{6}", code):
+        raise ApiError(422, "Enter the six digits from your message.")
+    attempts = session.get("live_attempts", 0)
+    if attempts >= MAX_ATTEMPTS:
+        raise ApiError(429, "Too many tries. Switch to simulation or start again later.")
+    session["live_attempts"] = attempts + 1
+    if not provider_request(session_id, session, lambda: twilio_verify.check(session["live_sid"], code)):
+        raise ApiError(422, "That code did not match. Check your message and try again.")
+    if session["journey"] == "shop":
+        for key in ("live_sid", "live_recipient", "live_attempts"):
+            session.pop(key, None)
+        session.update(stage="ready", attempts=0)
+    else:
+        del sessions[session_id]
+    return 200, {}
+
+
 def dispatch(method, path, session_id, body):
     expire_sessions()
+    if method == "GET" and path == "/api/delivery-options":
+        return 200, {channel: bool(twilio_verify.pilot_destinations(channel)) for channel in ("email", "sms")}
     if method == "POST" and path == "/api/sessions":
         journey = body.get("journey")
         if journey not in ("bank", "phone", "password", "mfa", "signup", "recovery", "shop"):
@@ -133,13 +239,21 @@ def dispatch(method, path, session_id, body):
         return 200, {}
 
     shop_paths = ("/api/shop/sign-in", "/api/shop/recover", "/api/shop/reset")
-    if method != "POST" or path not in ("/api/sign-in", "/api/resend", "/api/verify", *shop_paths):
+    if method != "POST" or path not in ("/api/sign-in", "/api/resend", "/api/verify", "/api/delivery", *shop_paths):
         raise ApiError(404, "That practice action is unavailable.")
 
     session = sessions.get(session_id)
     if session is None:
         raise ApiError(410, "This practice session expired. Restart the journey.")
 
+    if session.get("delivery_pending"):
+        raise ApiError(409, "A verification request is already in progress. Please try again shortly.")
+    if path == "/api/delivery":
+        return change_delivery(session_id, session, body)
+    if "live_sid" in session:
+        if path == "/api/verify":
+            return verify_live(session_id, session, body)
+        raise ApiError(409, "Use the live delivery options to request another code or switch to simulation.")
     if session["journey"] == "shop":
         return shop_action(path, session_id, session, body)
     if path in shop_paths:

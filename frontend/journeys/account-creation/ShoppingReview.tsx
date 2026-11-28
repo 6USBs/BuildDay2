@@ -1,4 +1,5 @@
 import { Step } from '../../practice/Step';
+import '../../practice/deliveryChoice.css';
 
 const confidenceOptions = [
   'Not yet confident',
@@ -33,7 +34,7 @@ export function ShoppingReview({ title, takeaways, guided, onLeave, onReplay }: 
       </details>
       <h2>Something to practise again</h2>
       <p>Recognising suspicious delivery messages. If an unexpected message asks you to pay, open the shopping website directly and check your order there.</p>
-      <fieldset className="shop-options">
+      <fieldset className="practice-options">
         <legend>How confident do you now feel shopping online?</legend>
         {confidenceOptions.map((option) => (
           <label key={option}>

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { api, PracticeApiError, type PracticeAccount } from './api';
+import { api, PracticeApiError, type Delivery, type LiveChannel, type PracticeAccount } from './api';
 
 export function usePracticeSession(setBusy: (busy: boolean) => void) {
   const sessionId = useRef<string | null>(null);
+  const [liveChannel, setLiveChannel] = useState<LiveChannel>();
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [expired, setExpired] = useState(false);
@@ -49,6 +50,7 @@ export function usePracticeSession(setBusy: (busy: boolean) => void) {
 
   return {
     code,
+    liveChannel,
     error,
     expired,
     setError,
@@ -83,6 +85,13 @@ export function usePracticeSession(setBusy: (busy: boolean) => void) {
         await api.shopReset(currentSession(), password);
         onReady();
       }),
+    changeDelivery: (delivery: Delivery, onReady: () => void) =>
+      run(async () => {
+        const result = await api.changeDelivery(currentSession(), delivery);
+        setCode('code' in result ? result.code : '');
+        setLiveChannel('delivery' in result ? result.delivery : undefined);
+        onReady();
+      }),
     beginMfa: (onReady: (account: PracticeAccount) => void) =>
       run(async () => {
         const result = await api.beginMfa();
@@ -111,12 +120,14 @@ export function usePracticeSession(setBusy: (busy: boolean) => void) {
       run(async () => {
         await api.verify(currentSession(), value);
         if (!keepSession) sessionId.current = null;
+        setLiveChannel(undefined);
         setCode('');
         onReady();
       }),
     reset: () => {
       const id = sessionId.current;
       sessionId.current = null;
+      setLiveChannel(undefined);
       setCode('');
       setError('');
       setExpired(false);
