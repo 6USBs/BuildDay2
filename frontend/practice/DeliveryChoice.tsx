@@ -11,16 +11,21 @@ type Props = {
   busy: boolean;
   error: string;
   retryingLive?: boolean;
+  initialDelivery?: Delivery;
   registrationDetails?: ReactNode;
   onSend: (delivery: Delivery) => void;
 };
 
 export function DeliveryChoice({
-  journey, step, channel, practiceEmail, busy, error, retryingLive, registrationDetails, onSend,
+  journey, step, channel, practiceEmail, busy, error, retryingLive, initialDelivery, registrationDetails, onSend,
 }: Props) {
-  const [method, setMethod] = useState<'simulated' | 'live'>(retryingLive ? 'live' : 'simulated');
-  const [enabled, setEnabled] = useState(false);
-  const [destination, setDestination] = useState('');
+  const [method, setMethod] = useState<'simulated' | 'live'>(
+    retryingLive || initialDelivery?.delivery === channel ? 'live' : 'simulated',
+  );
+  const [enabled, setEnabled] = useState<boolean>();
+  const [destination, setDestination] = useState(
+    initialDelivery?.delivery === channel ? initialDelivery.destination : '',
+  );
   const email = channel === 'email';
   const live = method === 'live';
   const isRegistration = registrationDetails !== undefined;
@@ -29,7 +34,9 @@ export function DeliveryChoice({
     let active = true;
     void api.deliveryOptions().then((options) => {
       if (active) setEnabled(options[channel]);
-    }).catch(() => {});
+    }).catch(() => {
+      if (active) setEnabled(false);
+    });
     return () => { active = false; };
   }, [channel]);
 
@@ -37,6 +44,7 @@ export function DeliveryChoice({
     <Step journey={journey} number={step}
       title={isRegistration ? 'Enter your practice details' : email ? 'Let’s verify your email address' : 'Choose how to receive your sign-in code'}
       busy={busy} error={error}>
+      {email && !isRegistration && <p>Send a six-digit code to the inbox you want to use to finish setting up your account.</p>}
       <form onSubmit={(event) => {
         event.preventDefault();
         if (live && !enabled) return;
@@ -57,7 +65,7 @@ export function DeliveryChoice({
             <label>
               <input type="radio" name="delivery-method" checked={live} onChange={() => setMethod('live')} />
               <span><strong>{email ? 'Use my own email address' : 'Send a code to my phone'}</strong>
-                {enabled ? 'Receive a Secure Step training code.' : 'Preview real delivery.'}</span>
+                {enabled ? 'Receive a Secure Step training code.' : 'Requires live delivery.'}</span>
             </label>
           )}
         </fieldset>
@@ -83,7 +91,9 @@ export function DeliveryChoice({
             </p>
           </>
         ) : (
-          <div className="sample"><p>Live delivery is unavailable. Select the simulated option to receive a code.</p></div>
+          <div className="sample" role="status"><p>{enabled === undefined
+            ? 'Checking whether live delivery is available…'
+            : 'Live delivery is unavailable. Select the simulated option to receive a code.'}</p></div>
         )}
         {(!live || enabled) && (
           <div className="actions">
