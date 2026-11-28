@@ -48,7 +48,7 @@ export function App() {
       <header className="top">
         <div className="wrap bar">
           <button type="button" className="brand" disabled={busy} onClick={leave}>
-            <span aria-hidden="true">✓</span> Secure Steps
+            <span aria-hidden="true">✓</span> Secure Step
           </button>
           <button type="button" className="secondary" onClick={() => setLarge((enabled) => !enabled)}>
             {large ? 'Smaller text' : 'Larger text'}

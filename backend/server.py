@@ -1,4 +1,4 @@
-"""Local Secure Steps Flask entry point and frontend hosting."""
+"""Local Secure Step Flask entry point and frontend hosting."""
 
 import logging
 import threading
@@ -48,5 +48,5 @@ if __name__ == "__main__":
     threading.Thread(target=reap_sessions, daemon=True).start()
     # Keep practice data and user-supplied URLs out of the development access log.
     logging.getLogger("werkzeug").setLevel(logging.ERROR)
-    print("Secure Steps Flask server: http://127.0.0.1:3000", flush=True)
+    print("Secure Step Flask server: http://127.0.0.1:3000", flush=True)
     app.run(host="127.0.0.1", port=3000)

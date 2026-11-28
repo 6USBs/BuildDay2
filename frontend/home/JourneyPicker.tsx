@@ -89,7 +89,7 @@ export function JourneyPicker({ hidden, completed, contacts, onContactsChange, o
         <LearningCheck />
         <details className="sample">
           <summary>What happens to practice data?</summary>
-          <p>Use made-up details. Calls, texts and emails stay inside Secure Steps.</p>
+          <p>Use made-up details. Calls, texts and emails stay inside Secure Step.</p>
           <p>Trusted contacts, progress and check answers clear when you reload or close this tab.</p>
           <p>
             The server checks practice codes and Willow Shop passwords. Temporary practice records expire
