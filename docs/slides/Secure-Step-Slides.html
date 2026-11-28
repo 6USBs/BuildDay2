@@ -32,10 +32,11 @@
   .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .card { background: white; border: 1px solid #a9b8c9; border-radius: 16px; padding: 22px; }
   .card p { margin-top: 10px; }
+  .card:nth-child(2) { background: #e1efe7; }
+  .card:nth-child(3) { background: #faebbd; }
+  .demo-link { display: inline-block; padding: 12px 20px; margin-top: 26px; border-radius: 10px; background: #e5eef9; color: #163a63; font-weight: 700; text-decoration: none; }
   .number { color: #174b80; font-size: 19px; font-weight: 700; margin-bottom: 16px; }
-  .metric { color: #174b80; font-size: 68px; font-weight: 800; line-height: 1; margin: 3px 0 15px; }
   .highlight { background: #e5eef9; border-left: 6px solid #a14a1b; padding: 17px 21px; margin-top: 25px; }
-  .sources { font-size: 16px; margin-top: 16px; color: #3e516c; }
   a { color: #174b80; }
   .closing { padding-top: 128px; }
   .closing h2 { font-size: 76px; max-width: 1040px; }
@@ -65,12 +66,12 @@
 </head>
 <body>
 <section class="slide dark" id="slide-1">
-  <p class="label">Build Day 2 · Know the problem · 15%</p>
+  <p class="label">Build Day 2 · Digital Safety</p>
   <div class="layout">
     <div>
       <h1>Secure Step</h1>
       <p class="lead">Practise online tasks with confidence.</p>
-      <p class="note">For older adults who want to handle unfamiliar sign-ins and messages without needing someone beside them.</p>
+      <p class="note">A hands-on simulator for older adults to practise signing in, shopping online and handling suspicious messages.</p>
     </div>
     <div class="tiles" aria-hidden="true">
       <figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTA4Ij4KICA8cGF0aCBkPSJNMzMgMTloODdhMTEgMTEgMCAwIDEgMTEgMTF2MzdhMTEgMTEgMCAwIDEtMTEgMTFINjVMNDMgOTNWNzhIMzNhMTEgMTEgMCAwIDEtMTEtMTFWMzBhMTEgMTEgMCAwIDEgMTEtMTF6IiBmaWxsPSIjOGNhYWM4Ii8+CiAgPHBhdGggZD0iTTM5IDI3aDc3YTcgNyAwIDAgMSA3IDd2MjlhNyA3IDAgMCAxLTcgN0g1N0w0OCA3OHYtOGgtOWE3IDcgMCAwIDEtNy03VjM0YTcgNyAwIDAgMSA3LTd6IiBmaWxsPSIjZjNmN2ZmIi8+CiAgPHJlY3QgeD0iNDgiIHk9IjQwIiB3aWR0aD0iNTkiIGhlaWdodD0iMTkiIHJ4PSI2IiBmaWxsPSIjYzVkN2ViIi8+CiAgPHBhdGggZD0iTTU5IDUwaDRtOCAwaDRtOCAwaDRtOCAwaDQiIHN0cm9rZT0iIzE1M2U3MyIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIxMzEiIGN5PSIyMiIgcj0iMTIiIGZpbGw9IiMxNTNlNzMiLz48cGF0aCBkPSJNMTMxIDE3djZtMCA0aC4wMSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K" alt=""></figure>
@@ -91,16 +92,16 @@
 </section>
 
 <section class="slide" id="slide-2">
-  <p class="label">25% · Make it work</p>
-  <h2>Live demo · Two codes, two decisions</h2>
+  <p class="label">Live demo</p>
+  <h2>“Hi, it’s Sam. Can you read me the code?”</h2>
   <div class="cards three">
-    <div class="card"><div class="number">01</div><h3>Sign in</h3><p>Use the sample account and enter the simulated text code.</p></div>
-    <div class="card"><div class="number">02</div><h3>A second code arrives</h3><p>Ask who started that sign-in. Show the hint after a wrong choice.</p></div>
-    <div class="card"><div class="number">03</div><h3>Keep it private</h3><p>Choose what to do when someone claiming to be support asks for the code.</p></div>
+    <div class="card"><div class="number">Hang up</div><h3>Pause the call</h3><p>The learner keeps their code private and decides how to check who called.</p></div>
+    <div class="card"><div class="number">Try a choice</div><h3>Pick the recent number</h3><p>A hint explains where that number came from and gives the learner another try.</p></div>
+    <div class="card"><div class="number">Call back</div><h3>Use Sam’s saved number</h3><p>The learner rehearses checking through a contact they already know.</p></div>
   </div>
-  <p class="highlight">Flask checks the codes. All messages and accounts are fictional.</p>
+  <a class="demo-link" href="https://6usbs.github.io/BuildDay2/">Open the live demo</a>
   <div class="foot">
-    <span>Switch to the app · Open Sign-in code</span>
+    <span>Open Checking a suspicious call</span>
     <nav class="slide-nav" aria-label="Slide navigation">
       <a href="#slide-1">Previous</a>
       <a href="#slide-1" aria-label="Home, title slide">Home</a>
@@ -111,16 +112,16 @@
 </section>
 
 <section class="slide" id="slide-3">
-  <p class="label">20% · Beat what exists</p>
-  <h2>Practise a secure response</h2>
-  <div class="cards two">
-    <div class="card"><h3>What learners can use today</h3><p>Learn My Way teaches digital skills. Scam Practice offers fictional scenarios and feedback.</p></div>
-    <div class="card"><h3>What Secure Step rehearses</h3><p>Hang up, find the number you already know, and use it to check who called.</p></div>
+  <p class="label">Learn by doing</p>
+  <h2>Practise the whole task</h2>
+  <p class="lead">One fictional shop account, from sign-up to recovery.</p>
+  <div class="cards three">
+    <div class="card"><h3>Create an account</h3><p>Add an item to the basket and try a made-up password with feedback.</p></div>
+    <div class="card"><h3>Verify and sign in</h3><p>Find a simulated email code, then use a text code when signing back in.</p></div>
+    <div class="card"><h3>Recover access</h3><p>Open the shop’s sign-in page and reset the password on the same practice account.</p></div>
   </div>
-  <p class="highlight">Give learners a fresh example afterwards and see whether they can choose a trusted route on their own.</p>
-  <p class="sources"><a href="https://www.goodthingsfoundation.org/our-services/learn-my-way">Learn My Way</a> · <a href="https://endscamsproject.com/faq">Scam Practice</a></p>
   <div class="foot">
-    <span>Secure Step</span>
+    <span>Practice Shop</span>
     <nav class="slide-nav" aria-label="Slide navigation">
       <a href="#slide-2">Previous</a>
       <a href="#slide-1" aria-label="Home, title slide">Home</a>
@@ -131,15 +132,15 @@
 </section>
 
 <section class="slide" id="slide-4">
-  <p class="label">15% · Get your first users</p>
-  <h2>Start in County Durham</h2>
+  <p class="label">Build independence</p>
+  <h2>Start with help. Try again on your own.</h2>
   <div class="cards two">
-    <div class="card"><div class="metric">5 × 20</div><h3>Five hosts, 20 learners each</h3><p>Invite libraries and community groups already running digital support sessions.</p></div>
-    <div class="card"><h3>From local pilot to wider use</h3><p>Share a facilitator kit through digital inclusion networks. At scale, 5,000 hosts reaching 200 learners each would reach one million.</p><p>Track completions, prompts needed and confidence separately.</p></div>
+    <div class="card"><h3>Guided practice</h3><p>Short prompts and feedback help learners recover from mistakes. The practice call includes a transcript.</p></div>
+    <div class="card"><h3>Independent replay</h3><p>Repeat the task at your own pace, with hints available when needed. Learners choose which activity to try.</p></div>
   </div>
-  <p class="sources">Prospective channels · <a href="https://digitaldurham.org/digital-support/digital-directory/">Digital Durham</a> · <a href="https://www.goodthingsfoundation.org/our-services/national-digital-inclusion-network">National Digital Inclusion Network</a></p>
+  <p class="highlight">Eight activities cover accounts and sign-in, spotting scams, and privacy and sharing.</p>
   <div class="foot">
-    <span>Targets for the pilot</span>
+    <span>Guided and independent practice</span>
     <nav class="slide-nav" aria-label="Slide navigation">
       <a href="#slide-3">Previous</a>
       <a href="#slide-1" aria-label="Home, title slide">Home</a>
@@ -150,14 +151,15 @@
 </section>
 
 <section class="slide" id="slide-5">
-  <p class="label">15% · Realistic revenue</p>
-  <h2>Free for learners</h2>
+  <p class="label">Check what you learned</p>
+  <h2>Try the idea in a new situation</h2>
   <div class="cards two">
-    <div class="card"><h3>Who pays?</h3><p>A council programme or community sponsor funds onboarding, workshop materials and support.</p></div>
-    <div class="card"><div class="metric">£1,500</div><h3>Five-site pilot price to test</h3><p>At 100 learners, that’s £15 per learner. Test willingness to pay and track delivery costs.</p></div>
+    <div class="card"><h3>Before practice</h3><p>A message from a new number asks for a code. What would you do, and how sure are you?</p></div>
+    <div class="card"><h3>After practice</h3><p>A different message asks for a code. Choose how to check and compare your choice and confidence.</p></div>
   </div>
+  <p class="highlight">The check answers and trusted contacts stay in the browser tab.</p>
   <div class="foot">
-    <span>Proposed pricing</span>
+    <span>Before-and-after learning check</span>
     <nav class="slide-nav" aria-label="Slide navigation">
       <a href="#slide-4">Previous</a>
       <a href="#slide-1" aria-label="Home, title slide">Home</a>
@@ -168,12 +170,12 @@
 </section>
 
 <section class="slide dark closing" id="slide-6">
-  <p class="label">Pitch it · 10%</p>
-  <h2>Help us run the first pilot.</h2>
-  <p class="lead">We’re looking for five local hosts and one programme lead.</p>
-  <p class="note">First test: Can older learners handle a fresh example without a prompt?</p>
+  <p class="label">Secure Step</p>
+  <h2>Know how to check when something feels wrong.</h2>
+  <p class="lead">Practise the decision, try again, and take the habit with you.</p>
+  <a class="demo-link" href="https://6usbs.github.io/BuildDay2/">Try Secure Step</a>
   <div class="foot">
-    <span>Secure Step · Followed by three minutes of questions</span>
+    <span>Secure Step · Questions</span>
     <nav class="slide-nav" aria-label="Slide navigation">
       <a href="#slide-5">Previous</a>
       <a href="#slide-1" aria-label="Home, title slide">Home</a>
