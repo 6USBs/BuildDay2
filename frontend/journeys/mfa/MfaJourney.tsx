@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { PracticeAccount } from '../../practice/api';
+import { PracticePasswordField } from '../../practice/password/PracticePasswordField';
 import { PracticeButton, Step, type JourneyProps } from '../../practice/Step';
 import { usePracticeSession } from '../../practice/usePracticeSession';
 import { VerificationStep } from '../../practice/VerificationStep';
@@ -11,10 +12,12 @@ export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
   );
   const [account, setAccount] = useState<PracticeAccount | null>(null);
   const session = usePracticeSession(setBusy);
+  const [password, setPassword] = useState('');
 
   function restart() {
     session.reset();
     setAccount(null);
+    setPassword('');
     setScreen('start');
   }
 
@@ -64,20 +67,18 @@ export function MfaJourney({ busy, setBusy, finish }: JourneyProps) {
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            const password = String(new FormData(event.currentTarget).get('password') ?? '');
             void session.signIn(password, () => {
               setAccount(null);
+              setPassword('');
               setScreen('verify');
             });
           }}
         >
-          <label htmlFor="mfa-password">Enter the practice password</label>
-          <input
+          <PracticePasswordField
             id="mfa-password"
-            name="password"
-            type="password"
-            autoComplete="off"
-            maxLength={120}
+            label="Enter the practice password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
             aria-invalid={!!session.error}
             aria-describedby="error"
             required

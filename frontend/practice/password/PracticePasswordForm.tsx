@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PracticeButton } from '../Step';
+import { PracticePasswordField } from './PracticePasswordField';
 import { passwordFeedback, samplePassword } from './passwordExamples';
 
 type Props = {
@@ -10,7 +11,6 @@ type Props = {
 
 export function PracticePasswordForm({ busy = false, submitLabel, onSubmit }: Props) {
   const [password, setPassword] = useState('');
-  const [show, setShow] = useState(false);
   const [error, setError] = useState('');
 
   return (
@@ -25,13 +25,10 @@ export function PracticePasswordForm({ busy = false, submitLabel, onSubmit }: Pr
         onSubmit();
       }}
     >
-      <label htmlFor="practice-password">Practice password</label>
-      <input
+      <PracticePasswordField
         id="practice-password"
-        type={show ? 'text' : 'password'}
+        label="Practice password"
         value={password}
-        autoComplete="off"
-        maxLength={120}
         aria-describedby="password-feedback password-error"
         aria-invalid={!!error}
         onChange={(event) => {
@@ -49,14 +46,10 @@ export function PracticePasswordForm({ busy = false, submitLabel, onSubmit }: Pr
         <PracticeButton
           onClick={() => {
             setPassword(samplePassword());
-            setShow(true);
             setError('');
           }}
         >
           Try three random words
-        </PracticeButton>
-        <PracticeButton onClick={() => setShow(!show)}>
-          {show ? 'Hide password' : 'Show password'}
         </PracticeButton>
         <button disabled={busy}>{submitLabel}</button>
       </div>
