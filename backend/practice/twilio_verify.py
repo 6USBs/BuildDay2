@@ -30,13 +30,12 @@ def credentials():
     return None
 
 
-def pilot_destinations(channel):
-    suffix = "EMAIL" if channel == "email" else "SMS"
-    if os.getenv(f"SAFE_STEPS_LIVE_{suffix}") != "1" or not credentials():
+def pilot_destinations():
+    if os.getenv("SAFE_STEPS_LIVE_SMS") != "1" or not credentials():
         return set()
     return {
         value.strip().lower()
-        for value in os.getenv(f"SAFE_STEPS_TEST_{suffix}_RECIPIENTS", "").split(",")
+        for value in os.getenv("SAFE_STEPS_TEST_SMS_RECIPIENTS", "").split(",")
         if value.strip()
     }
 
@@ -71,8 +70,8 @@ def call(endpoint, fields):
     return result
 
 
-def send(channel, destination):
-    result = call("Verifications", {"Channel": channel, "To": destination})
+def send(destination):
+    result = call("Verifications", {"Channel": "sms", "To": destination})
     sid = result.get("sid")
     if result.get("status") != "pending" or not isinstance(sid, str) or not re.fullmatch(r"VE[0-9a-fA-F]{32}", sid):
         raise VerifyUnavailable()

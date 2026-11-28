@@ -155,7 +155,7 @@ export function AccountCreationJourney({ busy, setBusy, onLeave, onComplete, con
                   setEmailChoice(undefined);
                 }}>Change method</button>
               </div>
-              {live && <p>Sending the code shares this address with Twilio and SendGrid for verification.</p>}
+              {live && <p>Sending the code shares this address with Brevo to deliver the verification code.</p>}
               <div className="actions">
                 <button type="button" disabled={busy} onClick={() => {
                   void session.changeDelivery(emailChoice, () => {
