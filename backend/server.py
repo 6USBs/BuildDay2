@@ -6,6 +6,9 @@ from pathlib import Path
 
 from flask import Flask, request, send_from_directory
 from flask_cors import CORS
+from dotenv import load_dotenv
+
+load_dotenv()
 
 if __package__:
     from .practice.routes import practice
@@ -13,6 +16,7 @@ if __package__:
 else:
     from practice.routes import practice
     from practice.sessions import reap_sessions
+
 
 DIST = Path(__file__).resolve().parents[1] / "dist"
 app = Flask(__name__, static_folder=None)
